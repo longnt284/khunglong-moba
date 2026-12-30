@@ -1,0 +1,26 @@
+{
+  "name": "khunglong-moba",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.mjs",
+    "models": "python3 tools/dino/build.py"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.1",
+    "@fontsource/saira-extra-condensed": "^6.0.1",
+    "@trystero-p2p/mqtt": "^0.27.0",
+    "@trystero-p2p/nostr": "^0.27.0",
+    "three": "^0.188.0",
+    "trystero": "^0.27.0",
+    "uqr": "^0.1.3"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6",
+    "ws": "^8.23.4"
+  }
+}

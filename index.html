@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Khủng Long Đại Chiến: MOBA 5 đấu 5</title>
+<meta name="description" content="Game MOBA 3D trên web: mười khủng long nguyên tố, năm vai trò, ba đường, đấu 5 với 5 cùng máy hoặc bạn bè.">
+<meta name="theme-color" content="#101816"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:type" content="website"><meta property="og:image" content="https://khunglong-moba.vercel.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Khủng Long Đại Chiến"><meta property="og:description" content="MOBA 5 đấu 5 với mười khủng long nguyên tố. Chơi ngay trên trình duyệt.">
+<script>/* a new version was published while this page was loading: fetch it again */
+addEventListener('error',function(e){var t=e.target;if(!t||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;if(t.tagName==='LINK'&&t.rel==='manifest')return;var n=0;try{n=+sessionStorage.getItem('kldc.re')||0;sessionStorage.setItem('kldc.re',n+1)}catch(_){n=9}if(n<4)setTimeout(function(){location.reload()},1500+n*2500);else{var q=document.getElementById('loadt');if(q)q.textContent='Mạng chập chờn. Tải lại trang giúp mình.'}},true)</script>
+</head>
+<body>
+<canvas id="view"></canvas><canvas id="over"></canvas><div id="vig"></div>
+<section id="load"><h1>Khủng Long<br>Đại Chiến</h1><p id="loadt">Đang mở cổng đấu trường</p><div class="bar"><i id="loadb"></i></div></section>
+
+<section id="menu" hidden>
+  <header><h1>Khủng Long Đại Chiến</h1><nav><button type="button" id="mHow">Cách chơi</button><button type="button" id="mSet">Cài đặt</button></nav></header>
+  <aside id="info"><p class="role"><i id="iRoleI"></i><span id="iRole"></span></p><h2 id="iName"></h2><p class="sp" id="iSp"></p><p id="iAbout"></p><div class="kit" id="iKit" role="tablist" aria-label="Bộ chiêu"></div><div id="iSkill"></div></aside>
+  <aside id="go">
+    <label class="f">Tên của bạn<input id="name" maxlength="14" placeholder="Nhập tên" spellcheck="false" autocomplete="off"></label>
+    <div class="f"><span>Bot đối phương</span><div class="seg" id="lvl" role="radiogroup" aria-label="Độ khó của bot"></div></div>
+    <button type="button" class="go" id="play">Vào trận</button>
+    <div id="solo2"><button type="button" class="alt" id="mk">Tạo phòng với bạn bè</button><form id="joinf"><input id="code" maxlength="6" placeholder="Mã phòng" spellcheck="false" autocomplete="off" aria-label="Mã phòng"><button class="alt">Vào phòng</button></form></div>
+    <div id="lob" hidden><div class="codeb"><span>Mã phòng</span><b id="lcode"></b><button type="button" class="alt" id="linv">Mời bạn bè</button></div><div class="teams"><div><h3 class="blue">Đội Xanh</h3><ul id="t0"></ul></div><div><h3 class="red">Đội Đỏ</h3><ul id="t1"></ul></div></div><div class="row"><button type="button" class="alt" id="lswap">Đổi đội</button><button type="button" class="alt" id="lout">Rời phòng</button></div><p id="lnote" class="note"></p></div>
+  </aside>
+  <div id="cast" role="radiogroup" aria-label="Chọn khủng long"></div>
+</section>
+
+<div id="hud" hidden>
+  <div id="score"><b class="blue" id="k0">0</b><div><b id="clock">0:00</b><span id="tws"></span></div><b class="red" id="k1">0</b></div>
+  <div id="boss"></div>
+  <div id="mates"></div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="call" aria-live="assertive"></div>
+  <div id="hint"></div>
+  <div id="deck">
+    <div id="buffs"></div>
+    <div class="deck">
+      <div id="face"><img id="faceI" alt=""><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="37"/><circle id="xp" cx="40" cy="40" r="37" pathLength="100"/></svg><b id="lv">1</b></div>
+      <div class="mid"><div id="skills"></div><div class="meter hp"><i id="hpS"></i><i id="hp"></i><em id="hpt"></em></div><div class="meter mp"><i id="mp"></i><em id="mpt"></em></div></div>
+      <div class="bag"><div id="items"></div><button type="button" id="gold"><i id="goldI"></i><b id="goldT">0</b></button></div>
+    </div>
+  </div>
+  <div id="mapbox"><canvas id="mini"></canvas></div>
+  <div id="corner"><button type="button" id="bBoard" aria-label="Bảng điểm"></button><button type="button" id="bMenu" aria-label="Tạm dừng"></button></div>
+  <div id="touch" hidden><div id="stick"><i></i></div><div id="pad"></div></div>
+  <div id="dead" hidden><span>Hồi sinh sau</span><b id="deadT"></b><span id="deadW"></span></div>
+</div>
+<section id="shop" hidden><header><h2>Cửa hàng</h2><span id="shG"></span><button type="button" id="shX" aria-label="Đóng"></button></header><div id="shRec"></div><div id="shL"></div><footer id="shD"></footer></section>
+<section id="board" hidden><div id="bT"></div></section>
+<section id="end" class="sheet wide" hidden><div><h2 id="endT"></h2><p id="endS"></p><div id="endB"></div><div class="row"><button type="button" class="go" id="endA">Đấu trận nữa</button><button type="button" class="alt" id="endM">Chọn tướng khác</button></div></div></section>
+<section id="pause" class="sheet" hidden><div><h2 id="pT">Cài đặt</h2><p id="pS"></p><div class="opts">
+  <label>Đồ họa<select id="q"><option value="auto">Tự động</option><option value="0">Nhẹ</option><option value="1">Vừa</option><option value="2">Đẹp</option></select></label>
+  <label id="moveL">Di chuyển<select id="move"><option value="wasd">WASD và chuột phải</option><option value="qwer">Chỉ chuột phải, chiêu Q W E R</option></select></label>
+  <label>Âm lượng<input id="vol" type="range" min="0" max="1" step=".05"></label>
+  <label class="ck"><input id="learn" type="checkbox"> Tự nâng chiêu</label>
+  <label class="ck"><input id="buy" type="checkbox"> Tự mua đồ gợi ý khi về nhà</label>
+  <label class="ck"><input id="fast" type="checkbox"> Tung chiêu ngay khi bấm, không hiện tầm</label>
+  <label class="ck"><input id="fpsc" type="checkbox"> Hiện số khung hình</label></div>
+  <button type="button" class="go" id="resume">Chơi tiếp</button><button type="button" class="alt" id="pInv" hidden>Mời bạn bè</button><button type="button" class="alt" id="pHow">Cách chơi</button><button type="button" class="alt" id="exit">Rời trận</button></div></section>
+<section id="invite" class="sheet" hidden><div><h2>Mời bạn bè</h2><p>Gửi link này, hoặc đọc mã cho bạn bè nhập ở màn hình đầu. Tối đa 10 người, chỗ trống do máy chơi.</p>
+  <div class="inv"><div id="vqr" role="img" aria-label="Mã QR của link mời"></div><div><span>Mã phòng</span><b id="vcode"></b><output id="vlink"></output><p id="vstat" class="note" aria-live="polite"></p></div></div>
+  <button type="button" class="go" id="vcopy">Chép link mời</button><div class="row"><button type="button" class="alt" id="vshare">Gửi qua ứng dụng khác</button><button type="button" class="alt" id="vclose">Đóng</button></div></div></section>
+<section id="help" class="sheet wide" hidden><div><h2>Cách chơi</h2>
+  <p><b>Mục tiêu:</b> phá Trứng Thần của đội kia. Muốn tới đó phải hạ lần lượt trụ ngoài, trụ trong, trụ nhà và Tổ Trứng của một đường.</p>
+  <p><b>Lớn mạnh:</b> đánh đòn cuối vào lính để nhận vàng. Về nhà mua đồ. Lên cấp thì nâng chiêu. Đi cùng lính, đừng vào tầm trụ một mình.</p>
+  <table id="keys"></table>
+  <p><b>Rừng:</b> Sương Long cho hồi chiêu nhanh. Hỏa Long làm đòn đánh thiêu cháy. Vuốt Sông cho cả đội mạnh thêm vĩnh viễn. Bạo Long Cổ Đại giúp lính công thành.</p>
+  <p><b>Bụi rậm:</b> đứng trong bụi thì đối phương ngoài bụi không thấy bạn.</p>
+  <button type="button" class="go" id="helpX">Đã hiểu</button></div></section>
+<div id="tip" hidden></div><div id="toast" aria-live="polite"></div><div id="fps" hidden></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

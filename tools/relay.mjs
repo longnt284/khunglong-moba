@@ -1,0 +1,4 @@
+// A tiny in-memory nostr relay, for testing rooms without the internet: node tools/relay.mjs
+import { WebSocketServer } from 'ws';
+const w = new WebSocketServer({ port: 7777 }), subs = new Map();
+w.on('connection', (s) => { subs.set(s, new Map()); s.on('close', () => subs.delete(s)); s.on('message', (d) => { const [t, a, ...f] = JSON.parse(d); if (t === 'REQ') { subs.get(s).set(a, f); s.send(JSON.stringify(['EOSE', a])); } else if (t === 'CLOSE') subs.get(s).delete(a); else if (t === 'EVENT') { s.send(JSON.stringify(['OK', a.id, true, ''])); for (const [c, m] of subs) for (const [id, fs] of m) if (fs.some((q) => (!q.kinds || q.kinds.includes(a.kind)) && Object.entries(q).every(([k, v]) => k[0] !== '#' || a.tags.some((g) => g[0] === k[1] && v.includes(g[1]))))) c.send(JSON.stringify(['EVENT', id, a])); } }); });

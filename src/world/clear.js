@@ -1,0 +1,2 @@
+// plants between the camera and the player dissolve, so a tiny animal in deep fern stays visible
+export const CLEAR = `if (uEye.w > 0.) { vec3 ab = uEye.xyz - cameraPosition; float lt = clamp(dot(vWP - cameraPosition, ab) / dot(ab, ab), 0., 1.05); float dd = length(vWP - cameraPosition - ab * lt); float hole = uEye.w * mix(.55, 1., lt); float dz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (dd < hole && lt < 1.02 && smoothstep(hole * .45, hole, dd) < dz) discard; }`;
