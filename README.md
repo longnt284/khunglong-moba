@@ -1,6 +1,6 @@
 # Khủng Long Đại Chiến: MOBA 5 đấu 5
 
-Game MOBA 3D chạy ngay trên trình duyệt. Góc nhìn thứ ba từ trên cao, ba đường, rừng, trụ, cửa hàng. Mười khủng long, năm vai trò. Chơi một mình với bot hoặc mời tối đa 10 người vào cùng phòng.
+Game MOBA 3D chạy ngay trên trình duyệt. Góc nhìn thứ ba từ trên cao, ba đường, rừng, trụ, cửa hàng. Hai mươi khủng long, năm vai trò, 86 món đồ trong chín nhánh. Chơi một mình với bot hoặc mời tối đa 10 người vào cùng phòng.
 
 ## Chạy thử
 
@@ -11,22 +11,42 @@ npm run dev
 
 Lệnh khác: `npm test` (kiểm thử luật chơi), `npm run build` (bản phát hành trong `dist`), `npm run preview` (xem bản phát hành).
 
-## Mười khủng long
+## Hai mươi khủng long
 
-| Vai trò | Khủng long | Loài | Nguyên tố |
+| Vai trò | Khủng long | Loài | Lối đánh |
 | --- | --- | --- | --- |
-| Sát thủ | Dạ Trảo | Velociraptor | Bóng tối |
-| Sát thủ | Lôi Nha | Utahraptor | Sấm sét |
-| Đỡ đòn | Thạch Giáp | Ankylosaurus | Đất đá |
-| Đỡ đòn | Băng Giác | Triceratops | Băng |
-| Đấu sĩ | Hỏa Vương | Tyrannosaurus Rex | Lửa |
-| Đấu sĩ | Thủy Bá | Spinosaurus | Nước |
-| Xạ thủ | Độc Mào | Dilophosaurus | Độc |
-| Xạ thủ | Thiết Gai | Kentrosaurus | Kim loại |
-| Hồi máu | Quang Ca | Parasaurolophus | Ánh sáng |
-| Hồi máu | Mộc Linh | Therizinosaurus | Cây cỏ |
+| Sát thủ | Dạ Trảo | Velociraptor | Bóng đêm có vuốt. Luôn tìm đường ra sau lưng con mồi. |
+| Sát thủ | Lôi Nha | Utahraptor | Tia chớp sống. Lao vào, phóng điện rồi giật lùi về chỗ cũ. |
+| Sát thủ | Huyết Nha | Allosaurus | Ngửi thấy máu là không buông. Rạch vết thương rồi hút cạn. |
+| Sát thủ | Vũ Ảnh | Microraptor | Bốn cánh, trăm lưỡi lông. Rải lông khắp nơi rồi gọi tất cả về. |
+| Đỡ đòn | Thạch Giáp | Ankylosaurus | Tảng đá biết lăn. Cuộn tròn lao vào rồi quật chùy đuôi. |
+| Đỡ đòn | Băng Giác | Triceratops | Bức tường băng. Chặn đạn cho đồng đội, nhốt cả đội địch trong vòng băng. |
+| Đỡ đòn | Nham Lân | Stegosaurus | Lưng là lò nung. Càng bị đánh càng nóng, càng nóng càng nguy hiểm. |
+| Đỡ đòn | Sơn Vương | Brachiosaurus | Ngọn núi biết đi. Đứng cạnh nó là an toàn. |
+| Đấu sĩ | Hỏa Vương | Tyrannosaurus Rex | Bạo chúa lửa. Càng mất máu càng điên. |
+| Đấu sĩ | Thủy Bá | Spinosaurus | Chúa tể dòng sông. Đi tới đâu nước ngập tới đó. |
+| Đấu sĩ | Cuồng Ngưu | Carnotaurus | Hai sừng, một đường thẳng. Chạy càng lâu húc càng đau. |
+| Đấu sĩ | Thiết Đầu | Pachycephalosaurus | Võ sĩ húc đầu. Chiêu nối đòn, đòn nối chiêu. |
+| Xạ thủ | Độc Mào | Dilophosaurus | Bắn nọc từ xa. Độc ngấm dần rồi lây sang cả đám. |
+| Xạ thủ | Thiết Gai | Kentrosaurus | Bắn gai thép ghim vào con mồi rồi rút ra một lượt. |
+| Xạ thủ | Phi Sa | Gallimimus | Tay súng chạy bộ. Đứng yên là phí. |
+| Xạ thủ | Tinh Tiễn | Amargasaurus | Pháo đài sao băng. Bắn chậm, phát nào ra phát đó. |
+| Hồi máu | Quang Ca | Parasaurolophus | Nhạc trưởng ánh sáng. Mỗi chiêu thứ ba là một nốt cao. |
+| Hồi máu | Mộc Linh | Therizinosaurus | Thần rừng vuốt dài. Trồng hoa chữa lành khắp trận địa. |
+| Hồi máu | Mẹ Trứng | Oviraptor | Bà mẹ của cả đàn. Đàn con cắn địch, quả trứng cứu mạng. |
+| Hồi máu | Hiền Trượng | Iguanodon | Trưởng lão nhựa hổ phách. Chữa bền, giữ chân giỏi, khó hạ. |
 
-Mỗi con có một nội tại và bốn chiêu riêng.
+Mỗi con có một nội tại, bốn chiêu, trang phục và ba lối lên đồ riêng.
+
+## Đánh thường và canh lính
+
+- Vòng mảnh quanh bạn là tầm đánh. Vòng dưới chân mỗi con là đúng thân của nó: hai vòng chạm nhau thì đánh tới.
+- Thanh dưới máu của bạn là nhịp đánh. Phần cam là lúc vung đòn, đi mất trước vạch trắng thì mất đòn. Phần sáng là chờ đòn kế. Vàng là sẵn sàng.
+- Trên máu lính có vạch trắng: máu tụt qua vạch thì một đòn là chết. Lúc đó thanh máu chuyển vàng và hiện chữ ĐÁNH.
+
+## Trang bị
+
+Mỗi món lớn ghép từ các mảnh nhỏ, mảnh đã có được trừ vào giá. Chín nhánh: chí mạng, tốc đánh, sát lực, đấu sĩ, phép thuật, giáp và máu, kháng phép, hỗ trợ, giày. Mỗi món lớn có hiệu ứng riêng khi đánh. Số liệu ở `src/sim/items.js`, hiệu ứng ở `src/sim/gear.js`, tranh ở `src/ui/itemart.js`.
 
 ## Điều khiển
 
@@ -66,7 +86,7 @@ Phòng chạy ngang hàng (WebRTC) nên không cần máy chủ riêng. Các má
 | `src/net`, `src/session.js` | Phòng chơi chung |
 | `tools` | Đấu thử giữa các bot, vẽ bản đồ, dựng mô hình |
 
-Chỉnh độ khó của bot ở `LEVELS` trong `src/sim/bot.js`. Chỉnh sức mạnh khủng long ở `src/sim/champs.js`. Sau khi chỉnh, chạy `node tools/match.mjs 12 0 0` để cho bot đấu thử 12 trận.
+Chỉnh độ khó của bot ở `LEVELS` trong `src/sim/bot.js`. Chỉnh sức mạnh khủng long ở `src/sim/champs/`. Sau khi chỉnh, chạy `node tools/match.mjs 12 0 0` để cho bot đấu thử 12 trận.
 
 Thử phòng chơi mà không cần internet: chạy `node tools/relay.mjs`, rồi mở game với `?net=nostr&relay=ws://localhost:7777`.
 

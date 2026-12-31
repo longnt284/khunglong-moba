@@ -1,4 +1,4 @@
-// The first screen: pick one of ten, how hard, alone or with friends.
+// The first screen: pick one of twenty, how hard, alone or with friends.
 import { CHAMPS, ROLES, byRole, tell } from '../sim/champs.js'; import { LEVELS } from '../sim/bot.js'; import { icon, css } from './icons.js'; import { $ } from './hud.js'; import { renderSVG } from 'uqr';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }, DMG = { p: 'sát thương vật lý', m: 'sát thương phép' }, HARD = ['', 'Dễ chơi', 'Vừa tay', 'Khó chơi'];
 export class Menu {

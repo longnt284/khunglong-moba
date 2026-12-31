@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Khủng Long Đại Chiến: MOBA 5 đấu 5</title>
-<meta name="description" content="Game MOBA 3D trên web: mười khủng long nguyên tố, năm vai trò, ba đường, đấu 5 với 5 cùng máy hoặc bạn bè.">
+<meta name="description" content="Game MOBA 3D trên web: hai mươi khủng long, năm vai trò, 86 món đồ, ba đường, đấu 5 với 5 cùng máy hoặc bạn bè.">
 <meta name="theme-color" content="#101816"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<meta property="og:type" content="website"><meta property="og:image" content="https://khunglong-moba.vercel.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Khủng Long Đại Chiến"><meta property="og:description" content="MOBA 5 đấu 5 với mười khủng long nguyên tố. Chơi ngay trên trình duyệt.">
+<meta property="og:type" content="website"><meta property="og:image" content="https://khunglong-moba.vercel.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Khủng Long Đại Chiến"><meta property="og:description" content="MOBA 5 đấu 5 với hai mươi khủng long. Chơi ngay trên trình duyệt.">
 <script>/* a new version was published while this page was loading: fetch it again */
 addEventListener('error',function(e){var t=e.target;if(!t||(t.tagName!=='SCRIPT'&&t.tagName!=='LINK'))return;if(t.tagName==='LINK'&&t.rel==='manifest')return;var n=0;try{n=+sessionStorage.getItem('kldc.re')||0;sessionStorage.setItem('kldc.re',n+1)}catch(_){n=9}if(n<4)setTimeout(function(){location.reload()},1500+n*2500);else{var q=document.getElementById('loadt');if(q)q.textContent='Mạng chập chờn. Tải lại trang giúp mình.'}},true)</script>
 </head>
@@ -37,7 +37,8 @@ addEventListener('error',function(e){var t=e.target;if(!t||(t.tagName!=='SCRIPT'
     <div id="buffs"></div>
     <div class="deck">
       <div id="face"><img id="faceI" alt=""><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="37"/><circle id="xp" cx="40" cy="40" r="37" pathLength="100"/></svg><b id="lv">1</b></div>
-      <div class="mid"><div id="skills"></div><div class="meter hp"><i id="hpS"></i><i id="hp"></i><em id="hpt"></em></div><div class="meter mp"><i id="mp"></i><em id="mpt"></em></div></div>
+      <div id="stats"></div>
+      <div class="mid"><div id="skills"></div><div class="meter hp"><i id="hpS"></i><i id="hp"></i><em id="hpt"></em></div><div class="meter mp"><i id="mp"></i><em id="mpt"></em></div><div class="meter ga" id="gau" hidden><i id="ga"></i><em id="gat"></em></div></div>
       <div class="bag"><div id="items"></div><button type="button" id="gold"><i id="goldI"></i><b id="goldT">0</b></button></div>
     </div>
   </div>
@@ -46,16 +47,18 @@ addEventListener('error',function(e){var t=e.target;if(!t||(t.tagName!=='SCRIPT'
   <div id="touch" hidden><div id="stick"><i></i></div><div id="pad"></div></div>
   <div id="dead" hidden><span>Hồi sinh sau</span><b id="deadT"></b><span id="deadW"></span></div>
 </div>
-<section id="shop" hidden><header><h2>Cửa hàng</h2><span id="shG"></span><button type="button" id="shX" aria-label="Đóng"></button></header><div id="shRec"></div><div id="shL"></div><footer id="shD"></footer></section>
+<section id="shop" hidden><header><h2>Cửa hàng</h2><span id="shG"></span><button type="button" id="shX" aria-label="Đóng"></button></header><div id="shRec"></div><nav id="shTabs" role="tablist" aria-label="Nhánh đồ"></nav><div id="shL"></div><footer id="shD"></footer></section>
 <section id="board" hidden><div id="bT"></div></section>
 <section id="end" class="sheet wide" hidden><div><h2 id="endT"></h2><p id="endS"></p><div id="endB"></div><div class="row"><button type="button" class="go" id="endA">Đấu trận nữa</button><button type="button" class="alt" id="endM">Chọn tướng khác</button></div></div></section>
 <section id="pause" class="sheet" hidden><div><h2 id="pT">Cài đặt</h2><p id="pS"></p><div class="opts">
   <label>Đồ họa<select id="q"><option value="auto">Tự động</option><option value="0">Nhẹ</option><option value="1">Vừa</option><option value="2">Đẹp</option></select></label>
   <label id="moveL">Di chuyển<select id="move"><option value="wasd">WASD và chuột phải</option><option value="qwer">Chỉ chuột phải, chiêu Q W E R</option></select></label>
+  <label>Vòng tầm đánh<select id="ringo"><option value="near">Khi có địch gần</option><option value="always">Luôn hiện</option><option value="off">Tắt</option></select></label>
   <label>Âm lượng<input id="vol" type="range" min="0" max="1" step=".05"></label>
   <label class="ck"><input id="learn" type="checkbox"> Tự nâng chiêu</label>
   <label class="ck"><input id="buy" type="checkbox"> Tự mua đồ gợi ý khi về nhà</label>
   <label class="ck"><input id="fast" type="checkbox"> Tung chiêu ngay khi bấm, không hiện tầm</label>
+  <label class="ck"><input id="autoh" type="checkbox"> Tự đánh lính gần khi đứng yên</label>
   <label class="ck"><input id="fpsc" type="checkbox"> Hiện số khung hình</label></div>
   <button type="button" class="go" id="resume">Chơi tiếp</button><button type="button" class="alt" id="pInv" hidden>Mời bạn bè</button><button type="button" class="alt" id="pHow">Cách chơi</button><button type="button" class="alt" id="exit">Rời trận</button></div></section>
 <section id="invite" class="sheet" hidden><div><h2>Mời bạn bè</h2><p>Gửi link này, hoặc đọc mã cho bạn bè nhập ở màn hình đầu. Tối đa 10 người, chỗ trống do máy chơi.</p>
@@ -63,7 +66,8 @@ addEventListener('error',function(e){var t=e.target;if(!t||(t.tagName!=='SCRIPT'
   <button type="button" class="go" id="vcopy">Chép link mời</button><div class="row"><button type="button" class="alt" id="vshare">Gửi qua ứng dụng khác</button><button type="button" class="alt" id="vclose">Đóng</button></div></div></section>
 <section id="help" class="sheet wide" hidden><div><h2>Cách chơi</h2>
   <p><b>Mục tiêu:</b> phá Trứng Thần của đội kia. Muốn tới đó phải hạ lần lượt trụ ngoài, trụ trong, trụ nhà và Tổ Trứng của một đường.</p>
-  <p><b>Lớn mạnh:</b> đánh đòn cuối vào lính để nhận vàng. Về nhà mua đồ. Lên cấp thì nâng chiêu. Đi cùng lính, đừng vào tầm trụ một mình.</p>
+  <p><b>Đánh trúng:</b> vòng mảnh quanh bạn là tầm đánh, chạm vòng dưới chân đối phương là đánh tới. Thanh dưới máu là nhịp đánh: phần cam là lúc vung đòn, đi mất trước vạch trắng thì mất đòn.</p>
+  <p><b>Lớn mạnh:</b> đánh đòn cuối vào lính để nhận vàng: thanh máu lính chuyển vàng và hiện chữ ĐÁNH là một đòn sẽ chết. Về nhà mua đồ. Lên cấp thì nâng chiêu. Đi cùng lính, đừng vào tầm trụ một mình.</p>
   <table id="keys"></table>
   <p><b>Rừng:</b> Sương Long cho hồi chiêu nhanh. Hỏa Long làm đòn đánh thiêu cháy. Vuốt Sông cho cả đội mạnh thêm vĩnh viễn. Bạo Long Cổ Đại giúp lính công thành.</p>
   <p><b>Bụi rậm:</b> đứng trong bụi thì đối phương ngoài bụi không thấy bạn.</p>

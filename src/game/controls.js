@@ -1,6 +1,6 @@
 // Mouse, keys and thumbs, turned into orders for one champion. Nothing here decides what is allowed: the rules do.
-import { M } from '../fx/shapes.js'; import { EL } from '../elements.js'; import { CHAMPS, SPELLS } from '../sim/champs.js';
-const { hypot, atan2, sin, cos, min, max, abs } = Math;
+import { M } from '../fx/shapes.js'; import { EL } from '../elements.js'; import { CHAMPS, SPELLS } from '../sim/champs.js'; import { TROOPS } from '../sim/units.js';
+const TROOP = Object.keys(TROOPS), { hypot, atan2, sin, cos, min, max, abs } = Math;
 /** two layouts: walk with WASD (the right button works too), or walk with the right button alone and keep QWER. 0-3 skills, 4-5 spells, 6 fruit */
 const SETS = { wasd: { KeyQ: 0, KeyF: 1, KeyE: 2, KeyR: 3, Digit1: 4, Digit2: 5, Digit3: 6 }, qwer: { KeyQ: 0, KeyW: 1, KeyE: 2, KeyR: 3, KeyD: 4, KeyF: 5, Digit1: 6 } }, LABELS = { wasd: ['Q', 'F', 'E', 'R', '1', '2', '3'], qwer: ['Q', 'W', 'E', 'R', 'D', 'F', '1'] }, WALK = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
 /** g: { eye, views, houses, shapes, T, opt, touch, send(m), self(), playing(), key(code, down) } */
@@ -33,12 +33,12 @@ export class Controls {
     for (const l of [this.views.list, this.houses.list]) for (const v of l) { if (v.dead || v.id === me || (!v.house && !v.o?.visible)) continue; const y = v.house ? v.y : v.gy || 0, h = v.house ? v.top : v.o.def.info.size[1] * v.k, r = v.r + (v.kind === 'minion' ? .75 : .55) + (v.kind === 'champ' ? .35 : 0); let d = 9; for (const f of [0, .35, .7, 1]) { const q = e.hit(X, Y, y + h * f); d = min(d, hypot(q.x - v.x, q.z - v.z) / r); } d *= v.kind === 'champ' ? .7 : v.house ? 1.1 : 1; if (d < bs) { bs = d; best = v; } } this.hover = best; return best;
   }
   click(first) { const v = this.hover; if (v && this.enemy(v)) { if (first || v.kind !== 'minion') this.attack(v); return; } this.send({ k: 'move', x: this.at.x, z: this.at.z }); if (first) this.mark(this.at.x, this.at.z, 0); }
-  attack(v) { this.send({ k: 'atk', id: v.id }); this.mark(v.x, v.z, 1, v.r * 1.5); }
+  attack(v) { this.send({ k: 'atk', id: v.id }); this.mark(v.x, v.z, 1, v.r * 1.2); }
   /** left button held in the WASD layout: whoever is under the pointer, else the last one, else the nearest that can be reached. Works while walking */
   hunt(first) {
-    this.look(); const me = this.me(); if (!me) return; const R = CHAMPS[this.self().ch].st.range + 2.5, far = (v) => hypot(v.x - me.x, v.z - me.z) - v.r, h = this.hover; let v = h && this.enemy(h) && (!h.house || h.open) ? h : null;
+    this.look(); const me = this.me(); if (!me) return; const R = this.self().S.range + 1.5, far = (v) => hypot(v.x - me.x, v.z - me.z) - v.r, h = this.hover; let v = h && this.enemy(h) && (!h.house || h.open) ? h : null;
     if (!v && !first) { const q = this.views.at(this.tgt); if (q && !q.dead && this.enemy(q) && far(q) < R + 3) v = q; } if (!v) { v = this.near(this.at.x, this.at.z, 3.5); if (v && far(v) > R) v = null; } if (!v) v = this.reachable(R); if (!v) { this.tgt = 0; return; }
-    const fresh = v.id !== this.tgt; this.tgt = v.id; this.tt = .35; if (this.went) this.st = 0; else this.send({ k: 'atk', id: v.id }); if (first || fresh) this.mark(v.x, v.z, 1, v.r * 1.5);
+    const fresh = v.id !== this.tgt; this.tgt = v.id; this.tt = .35; if (this.went) this.st = 0; else this.send({ k: 'atk', id: v.id }); if (first || fresh) this.mark(v.x, v.z, 1, v.r * 1.2);
   }
   mark(x, z, red, r = .9) { const c = red ? this.red : this.green; for (const [k, a] of [[1, 1], [.55, .6]]) this.shapes.add({ geo: 'disc', m: M.RANGE, el: 0, col: c, x, z, s: [r * k, 1, r * k], life: .38, a, p: [.14, .1], tick: (q) => { const s = r * k * (1.35 - q.t * 1.4); q.me.scale.set(s, 1, s); q.u.uA.value = a * (1 - q.t / .38); } }); }
   // ---- aiming --------------------------------------------------------------------------------
@@ -66,9 +66,17 @@ export class Controls {
     const me = this.me(); let t = null; if (me && !me.dead) for (const h of this.houses.list) if (h.kind === 'tower' && !h.dead && this.enemy(h) && hypot(h.x - me.x, h.z - me.z) < 15.5) t = h; const q = this.gq; if (q && (!t || q.dead || q.h !== t)) { q.dead = true; this.gq = null; } if (!t) return; const R = 10.5 + me.r;
     if (!this.gq) { this.gq = this.shapes.add({ geo: 'disc', m: M.RANGE, el: 0, col: this.red, x: t.x, z: t.z, s: [R, 1, R], life: 1e9, hold: 1, a: .7, p: [.2 / R, .05] }); if (this.gq) this.gq.h = t; }
   }
+  /** the circle my blows reach, and a ring round whoever I am hitting. A target is in reach when the two touch */
+  reach() {
+    const s = this.self(), me = this.me(), o = this.opt.ring, put = (k, on, q) => { let g = this.rg?.[k]; this.rg ||= {}; if (!on) { if (g) { g.dead = true; this.rg[k] = null; } return; } if (!g || g.dead) g = this.rg[k] = this.shapes.add({ geo: 'disc', m: M.RANGE, el: 0, life: 1e9, hold: 1, a: .6, ...q }); if (!g) return; g.me.position.set(q.x, 0, q.z); g.me.scale.set(q.s[0], 1, q.s[2]); g.u.uP.value.set(q.p[0], q.p[1], 0, 0); g.u.uA.value = q.a; };
+    const on = this.playing() && s && me && !me.dead; let tg = on && s.tgt ? this.views.at(s.tgt) : null; if (tg?.dead) tg = null; const R = on ? s.S.range : 1; let close = o === 'always'; if (on && o === 'near') { close = !!tg; if (!close) for (const v of this.views.list) if (!v.dead && this.enemy(v) && v.o?.visible && hypot(v.x - me.x, v.z - me.z) - v.r < R + 4) { close = true; break; } }
+    put('own', on && close && o !== 'off', on && { col: this.pale, x: me.x, z: me.z, s: [R, 1, R], p: [.05 / R, .01], a: .55 }); const r = tg ? tg.r : 1, inr = tg && hypot(tg.x - me.x, tg.z - me.z) <= R + r; put('tgt', !!tg, tg && { col: this.red, x: tg.x, z: tg.z, s: [r + .12, 1, r + .12], p: [.16 / r, inr ? .3 : .08], a: inr ? .95 : .55 });
+  }
+  /** what one blow of mine does to this lane troop now */
+  one(v) { const l = this.self()?.lh; return v.kind === 'minion' && l ? l[TROOP.indexOf(v.name)] || 0 : 0; }
   // ---- every frame ---------------------------------------------------------------------------
   update(dt) {
-    this.guard(); this.tt -= dt; if (this.left && this.playing() && (this.lt -= dt) <= 0) { this.lt = .12; this.hunt(false); } if (this.playing()) this.walk(dt); else this.went = false; const e = this.edge; e.x = e.z = 0; if (!this.playing()) { this.hover = null; this.cv.style.cursor = ''; if (this.aim) this.stopAim(); } else if (this.touch) this.draw();
+    this.guard(); this.reach(); this.tt -= dt; if (this.left && this.playing() && (this.lt -= dt) <= 0) { this.lt = .12; this.hunt(false); } if (this.playing()) this.walk(dt); else this.went = false; const e = this.edge; e.x = e.z = 0; if (!this.playing()) { this.hover = null; this.cv.style.cursor = ''; if (this.aim) this.stopAim(); } else if (this.touch) this.draw();
     else { this.look(); const v = this.hover; this.cv.style.cursor = this.aim ? 'crosshair' : v ? (this.enemy(v) ? 'pointer' : 'default') : 'default'; if (this.right && (this.rt -= dt) <= 0) { this.rt = .12; this.click(false); } this.draw(); }
     if (!this.touch && this.m.in && !this.eye.locked && this.live?.()) { const b = 14, { x, y } = this.m; if (x < b) e.x = -1; else if (x > innerWidth - b) e.x = 1; if (y < b) e.z = -1; else if (y > innerHeight - b) e.z = 1; } for (const [k, x, z] of [['ArrowLeft', -1, 0], ['ArrowRight', 1, 0], ['ArrowUp', 0, -1], ['ArrowDown', 0, 1]]) if (this.down.has(k)) { e.x += x; e.z += z; this.eye.locked = false; } this.views.hover = this.hover?.id || 0;
   }
@@ -83,5 +91,5 @@ export class Controls {
   /** nearest thing worth hitting within r of me, champions first, open houses too */
   reachable(r) { const me = this.me(); let v = this.near(me.x, me.z, r), s = v ? hypot(v.x - me.x, v.z - me.z) + (v.kind === 'champ' ? 0 : 3) : 1e9; for (const h of this.houses.list) { const d = hypot(h.x - me.x, h.z - me.z) - h.r; if (!h.dead && h.open && this.enemy(h) && d < r && d + 1 < s) { s = d + 1; v = h; } } return v; }
   /** big round button: whoever makes most sense to hit from here */
-  strike() { const me = this.me(); if (!me) return; const v = this.reachable(CHAMPS[this.self().ch].st.range + (this.went ? 1 : 6)); if (v) { this.tgt = v.id; this.tt = .45; if (this.went) this.st = 0; else this.attack(v); } else if (this.went) return; else this.send({ k: 'amove', x: me.x + sin(me.yaw) * 7, z: me.z + cos(me.yaw) * 7 }); }
+  strike() { const me = this.me(); if (!me) return; const R = this.self().S.range + 1.5; let ripe = null; for (const q of this.views.list) if (!q.dead && q.kind === 'minion' && this.enemy(q) && q.hp <= this.one(q) && hypot(q.x - me.x, q.z - me.z) - q.r < R && (!ripe || q.hp < ripe.hp)) ripe = q; const v = ripe || this.reachable(this.self().S.range + (this.went ? 0 : 5)); if (v) { this.tgt = v.id; this.tt = .45; if (this.went) this.st = 0; else this.attack(v); } else if (this.went) return; else this.send({ k: 'amove', x: me.x + sin(me.yaw) * 7, z: me.z + cos(me.yaw) * 7 }); }
 }
