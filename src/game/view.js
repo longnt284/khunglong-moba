@@ -5,16 +5,16 @@ const { sin, cos, max, min, hypot, abs, exp, PI, random } = Math; export const w
 export const MODELS = [...new Set([...Object.keys(CHAMPS), ...Object.values(TROOPS).map((t) => t.sp), ...Object.values(PETS).map((t) => t.sp), ...Object.values(WILD).map((t) => t.sp)])];
 /** how each kind of animal hits */
 const HIT = { raptor: 'swipe', utah: 'swipe', anky: 'headbutt', trike: 'headbutt', rex: 'bite', spino: 'swipe', dilo: 'spit', kentro: 'tail', para: 'spit', theri: 'swipe', proto: 'headbutt', psitta: 'spit', styra: 'headbutt', cryo: 'bite', carno: 'bite', ovi: 'bite', stego: 'tail', bary: 'swipe', giga: 'bite', allo: 'bite', micro: 'swipe', brachio: 'headbutt', pachy: 'headbutt', galli: 'spit', amarga: 'spit', iguan: 'spit', cerato: 'bite', sauro: 'headbutt', compy: 'bite' }, SHY = { ovi: 'spit' };
-const KG = { champ: 3000, minion: 90, wild: 2600, pet: 60 }, KIND = ['champ', 'minion', 'tower', 'nest', 'egg', 'wild', 'pet'];
+const KG = { champ: 3000, minion: 90, wild: 2600, pet: 60 }, KIND = ['champ', 'minion', 'tower', 'nest', 'egg', 'wild', 'pet', 'ward'], WARDI = { name: 'Mắt', len: 1.4, r: .55, el: -1, sp: 'ward' };
 const TROOP = [[.16, .42, 1, .34], [1, .2, .1, .34]], RING = [0x54b4ff, 0xff4a34, 0xffd45a];
 export class Views {
   constructor(scene, T, fx, snd) { Object.assign(this, { scene, T, fx, snd }); this.m = new Map(); this.list = []; this.defs = new Map(); this.pool = new Map(); this.me = 0; this.team = 0; this.off = null; this.rect = [-99, 99, -99, 99]; this.shake = 0; this.quality = 1;
     const g = new THREE.RingGeometry(.86, 1, 40).rotateX(-PI / 2); this.rings = RING.map((c, i) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: i === 2 ? .95 : .7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, toneMapped: false })); this.ringGeo = g; this.bubble = new THREE.SphereGeometry(1, 20, 14);
     this.bub = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 } }, vertexShader: 'varying vec3 n; varying vec3 v; varying vec3 p; void main(){ p = position; vec4 m = modelViewMatrix * vec4(position, 1.); n = normalize(normalMatrix * normal); v = normalize(-m.xyz); gl_Position = projectionMatrix * m; }', fragmentShader: 'varying vec3 n; varying vec3 v; varying vec3 p; uniform float uT; void main(){ float r = 1. - abs(dot(n, v)); float w = .5 + .5 * sin(p.y * 14. - uT * 5.); gl_FragColor = vec4(vec3(.75, .86, 1.) * (pow(r, 2.4) * .8 + w * .05), 1.); }' }); }
   async preload(cb) { let n = 0; await Promise.all(MODELS.map(async (id) => { this.defs.set(id, await loadModel(id)); cb?.(++n / MODELS.length); })); }
-  info(k, name) { return k === 0 ? CHAMPS[name] : k === 1 ? TROOPS[name] : k === 6 ? PETS[name] : WILD[name]; }
+  info(k, name) { return k === 0 ? CHAMPS[name] : k === 1 ? TROOPS[name] : k === 6 ? PETS[name] : k === 7 ? WARDI : WILD[name]; }
   /** bodies are kept and used again, because troops come and go all the time */
-  body(v) { const sp = v.sp, wear = v.kind === 'champ' || !!v.I.boss, key = (v.key = sp + (wear ? '*' : '')), l = this.pool.get(key); let b = l?.pop(); if (!b) { const o = new DinoModel(this.defs.get(sp), 0); if (wear) o.dress(); b = { o, g: new Gait(o) }; } v.o = b.o; v.g = b.g; v.g.dead = 0; v.g.act = null; const o = v.o; o.hurt = 0; o.ghost = 0; o.mine = 0; o.tint.w = 0; o.visible = false; this.scene.add(o); if (v.kind === 'champ') { v.ring = new THREE.Mesh(this.ringGeo, this.rings[v.id === this.me ? 2 : v.team === this.team ? 0 : 1]); v.ring.renderOrder = 2; this.scene.add(v.ring); } }
+  body(v) { if (v.kind === 'ward') { const o = (v.o = this.pool.get((v.key = 'ward' + v.team))?.pop()?.o || new THREE.Mesh(this.houses.shape('ward', v.team), this.houses.mat[v.team])); o.def = { info: { size: [1, 1.9, 1] } }; o.castShadow = true; o.visible = false; this.scene.add(o); return; } const sp = v.sp, wear = v.kind === 'champ' || !!v.I.boss, key = (v.key = sp + (wear ? '*' : '')), l = this.pool.get(key); let b = l?.pop(); if (!b) { const o = new DinoModel(this.defs.get(sp), 0); if (wear) o.dress(); b = { o, g: new Gait(o) }; } v.o = b.o; v.g = b.g; v.g.dead = 0; v.g.act = null; const o = v.o; o.hurt = 0; o.ghost = 0; o.mine = 0; o.tint.w = 0; o.visible = false; this.scene.add(o); if (v.kind === 'champ') { v.ring = new THREE.Mesh(this.ringGeo, this.rings[v.id === this.me ? 2 : v.team === this.team ? 0 : 1]); v.ring.renderOrder = 2; this.scene.add(v.ring); } }
   /** tells which champion is mine: its ring turns gold */
   own(id) { this.me = id; for (const v of this.m.values()) if (v.ring) v.ring.material = this.rings[v.id === id ? 2 : v.team === this.team ? 0 : 1]; }
   kill(v) { if (v.o) { this.scene.remove(v.o); (this.pool.get(v.key) || this.pool.set(v.key, []).get(v.key)).push({ o: v.o, g: v.g }); v.o = null; } if (v.ring) { this.scene.remove(v.ring); v.ring = null; } if (v.bub) { this.scene.remove(v.bub); v.bub = null; } }
@@ -23,8 +23,8 @@ export class Views {
     const now = performance.now() / 1000, o = now - s.t; if (this.off === null || abs(o - this.off) > 1) this.off = o; else this.off += (min(o, this.off + .05) - this.off) * .1; if (s.t <= this.lastT) return; const gap = s.t - (this.lastT > 0 ? this.lastT : s.t - .05); this.gap = (this.gap || .05) * .9 + min(.3, gap) * .1; this.lastT = s.t;
     for (const a of s.u) {
       const [id, k, name, team, x, z, yaw, hp, mx, sh, f, hop] = a; let v = this.m.get(id); if (v && v.dead) { this.kill(v); this.m.delete(id); v = null; }
-      if (!v) { const I = this.info(k, name), sp = k ? I.sp : name; v = { id, kind: KIND[k], name, I, team, sp, k: 0, k0: scaleOf(sp, I.len), len: I.len, r: I.r, el: k === 0 || k === 5 ? I.el : -1, x, z, y: 0, yaw, v: 0, b: [], a: 0, born: now, hop }; this.m.set(id, v); this.body(v); }
-      v.hp = hp; v.mx = mx; v.sh = sh; v.f = f; v.seen = now; if (k === 0) { v.lv = a[12]; v.mp = a[13]; v.mm = a[14]; } if (v.hop !== hop) { v.hop = hop; v.b.length = 0; v.x = x; v.z = z; v.yaw = yaw; } v.b.push([s.t, x, z, 0, yaw]); if (v.b.length > 8) v.b.shift();
+      if (!v) { const I = this.info(k, name), sp = k ? I.sp : name; v = { id, kind: KIND[k], name, I, team, sp, k: 0, k0: k === 7 ? 1 : scaleOf(sp, I.len), len: I.len, r: I.r, el: k === 0 || k === 5 ? I.el : -1, x, z, y: 0, yaw, v: 0, b: [], a: 0, born: now, hop }; this.m.set(id, v); this.body(v); }
+      v.hp = hp; v.mx = mx; v.sh = sh; v.f = f; v.seen = now; if (k === 7) v.left = a[12]; if (k === 0) { v.lv = a[12]; v.mp = a[13]; v.mm = a[14]; } if (v.hop !== hop) { v.hop = hop; v.b.length = 0; v.x = x; v.z = z; v.yaw = yaw; } v.b.push([s.t, x, z, 0, yaw]); if (v.b.length > 8) v.b.shift();
     }
     for (const [id, v] of this.m) if (!v.dead && v.seen < now - .001) { if (now - v.seen > .25) { this.kill(v); this.m.delete(id); } } this.list = [...this.m.values()];
   }
@@ -44,7 +44,7 @@ export class Views {
   update(dt, eye, rect) {
     const now = performance.now() / 1000, t = now - (this.off ?? 0) - max(.03, (this.gap || .05) * 1.25), fx = this.fx; this.eye = eye; this.frame = (this.frame || 0) + 1; this.bub.uniforms.uT.value = now % 1000; let shake = 0; const [x0, x1, z0, z1] = rect;
     for (const v of this.list) {
-      if (!v.o) continue; const o = v.o, b = v.b, mine = v.id === this.me; let turn = 0;
+      if (!v.o) continue; if (v.kind === 'ward') { this.sprout(v, dt, now, eye, rect); continue; } const o = v.o, b = v.b, mine = v.id === this.me; let turn = 0;
       if (v.dead) { const q = now - v.dead; if (q > (v.kind === 'minion' ? 1.5 : 2.6)) { this.kill(v); this.m.delete(v.id); this.list = [...this.m.values()]; continue; } v.v = 0; }
       else if (b.length) { let i = b.length - 1; while (i > 0 && b[i - 1][0] > t) i--; const B = b[i], A = b[max(0, i - 1)], k = B[0] > A[0] ? max(0, min(1.3, (t - A[0]) / (B[0] - A[0]))) : 1, x = A[1] + (B[1] - A[1]) * k, z = A[2] + (B[2] - A[2]) * k, q = 1 - exp(-26 * dt), px = v.x, pz = v.z; if (hypot(x - v.x, z - v.z) > 14) { v.x = x; v.z = z; } v.x += (x - v.x) * q; v.z += (z - v.z) * q; let ny = A[4] + wrap(B[4] - A[4]) * k; if (v.face && (v.face.t -= dt) > 0) ny = v.face.a; const dy = wrap(ny - v.yaw) * (1 - exp(-13 * dt)); v.yaw = wrap(v.yaw + dy); turn = max(-1, min(1, dy / dt / 4)); const sp = dt > 0 ? hypot(v.x - px, v.z - pz) / dt : 0; v.v += (min(sp, 30) - v.v) * (1 - exp(-14 * dt)); }
       const gy = this.T.height(v.x, v.z), d = (v.d = hypot(v.x - eye.x, v.z - eye.z)), want = v.k0 * (v.f & F.big ? 1.34 : 1) * (v.name === 'super' ? 1 : 1); v.k = v.k ? v.k + (want - v.k) * min(1, dt * 5) : want; v.gy = gy; const L = v.len, vis = v.x > x0 - L && v.x < x1 + L && v.z > z0 - L && v.z < z1 + L * 1.6; o.visible = vis; if (v.ring) v.ring.visible = vis && !v.dead; if (!vis) { v.a = 0; if (v.bub) v.bub.visible = false; continue; }
@@ -60,6 +60,11 @@ export class Views {
       this.aura(v, dt, h, now);
     }
     return shake;
+  }
+  /** a ward stands still, looks about and droops when it is blinded or plucked */
+  sprout(v, dt, now, eye, [x0, x1, z0, z1]) {
+    if (v.dead && now - v.dead > .5) { this.kill(v); this.m.delete(v.id); this.list = [...this.m.values()]; return; } const o = v.o, off = !!(v.f & F.off), gy = (v.gy = this.T.height(v.x, v.z)); v.d = hypot(v.x - eye.x, v.z - eye.z); v.k = 1; o.visible = v.x > x0 - 2 && v.x < x1 + 2 && v.z > z0 - 2 && v.z < z1 + 3; if (!o.visible) return;
+    if (off !== v.was) { v.was = off; o.geometry = this.houses.shape(off ? 'wardoff' : 'ward', v.team); } v.shake = max(0, (v.shake || 0) - dt * 4); const up = min(1, (now - v.born) * 3), k = v.dead ? 1 - (now - v.dead) * 2 : 1 - (1 - up) ** 3; o.position.set(v.x, gy - .03, v.z); o.scale.setScalar(max(.01, 1.05 * k)); o.rotation.set(off ? .25 : 0, sin(now * .7 + v.id) * .7 + sin(now * .23 + v.id * 2) * .6, sin(now * 40) * v.shake * .3);
   }
   /** small signs of what an animal carries: stars when dizzy, roots, buffs */
   aura(v, dt, h, now) {

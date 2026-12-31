@@ -140,6 +140,8 @@ for (const [kind, lane, tier, p] of HOME) { const both = lane === 0 ? [[0, p], [
 const CAMP = [['buff', 29.500, 61.500], ['pack', 47.500, 38], ['brute', 27.500, 24]];
 export const CAMPS = [];
 for (const [ty, a, b] of CAMP) for (const s of [1, -1]) for (const u of [1, -1]) CAMPS.push({ ty: ty === 'buff' ? (s * u > 0 ? 'frost' : 'ember') : ty, team: s > 0 ? 0 : 1, ...W(a * s, b * u) });
+/** where a ward tells most: ferns by the river, the gates of the two pits, ferns at the side lanes and at the crossings of the jungle */
+export const SPOTS = [[12, 48], [11.7, 15], [4.5, 53], [4.5, 81], [23, 87], [45, 29.5], [24, 48]].flatMap(([a, b]) => [1, -1].flatMap((s) => [1, -1].map((u) => W(a * s, b * u))));
 export const BOSS = { drake: W(0, -PIT), giga: W(0, PIT) };
 /** where water comes down the cliffs into the river: place and the way it falls */
 export const FALLS = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([s, u]) => ({ ...W(13.200 * s, 30.500 * u), dx: -s * S2, dz: s * S2 }));

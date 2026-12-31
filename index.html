@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Khủng Long Đại Chiến: MOBA 5 đấu 5</title>
-<meta name="description" content="Game MOBA 3D trên web: hai mươi khủng long, năm vai trò, 86 món đồ, ba đường, đấu 5 với 5 cùng máy hoặc bạn bè.">
+<meta name="description" content="Game MOBA 3D trên web: hai mươi khủng long, năm vai trò, 87 món đồ, ba đường, đấu 5 với 5 cùng máy hoặc bạn bè.">
 <meta name="theme-color" content="#101816"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:type" content="website"><meta property="og:image" content="https://khunglong-moba.vercel.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta property="og:title" content="Khủng Long Đại Chiến"><meta property="og:description" content="MOBA 5 đấu 5 với hai mươi khủng long. Chơi ngay trên trình duyệt.">
 <script>/* a new version was published while this page was loading: fetch it again */
@@ -67,9 +67,11 @@ addEventListener('error',function(e){var t=e.target;if(!t||(t.tagName!=='SCRIPT'
 <section id="help" class="sheet wide" hidden><div><h2>Cách chơi</h2>
   <p><b>Mục tiêu:</b> phá Trứng Thần của đội kia. Muốn tới đó phải hạ lần lượt trụ ngoài, trụ trong, trụ nhà và Tổ Trứng của một đường.</p>
   <p><b>Đánh trúng:</b> vòng mảnh quanh bạn là tầm đánh, chạm vòng dưới chân đối phương là đánh tới. Thanh dưới máu là nhịp đánh: phần cam là lúc vung đòn, đi mất trước vạch trắng thì mất đòn.</p>
-  <p><b>Lớn mạnh:</b> đánh đòn cuối vào lính để nhận vàng: thanh máu lính chuyển vàng và hiện chữ ĐÁNH là một đòn sẽ chết. Về nhà mua đồ. Lên cấp thì nâng chiêu. Đi cùng lính, đừng vào tầm trụ một mình.</p>
+  <p><b>Lớn mạnh:</b> ai đánh đòn cuối vào lính thì được vàng. Game không báo lúc nào đánh: so máu lính với sát thương của bạn, mỗi vạch trên thanh máu là 100 máu. Ăn liền nhiều con thì mỗi con thêm vàng, lỡ một con trong tầm đánh thì chuỗi về 0. Về nhà mua đồ. Lên cấp thì nâng chiêu. Đi cùng lính, đừng vào tầm trụ một mình.</p>
   <table id="keys"></table>
-  <p><b>Rừng:</b> Sương Long cho hồi chiêu nhanh. Hỏa Long làm đòn đánh thiêu cháy. Rồng Cổ ở hang dưới sông cho cả đội thêm sát thương, phép, giáp đến hết trận, cộng dồn. Baron Bạo Long ở hang trên sông cho Uy Baron: mạnh hơn, lính đi cùng công thành dữ hơn, về nhà nhanh hơn.</p>
+  <p><b>Đi rừng:</b> mua Trứng Thợ Săn lúc đầu trận, Hồi Phục đổi thành Kết Liễu: cắn quái một phát sát thương chuẩn, dùng để giành rồng và baron. Quái ra ở giây 35, dọn hết bãi này sang bãi khác, bản đồ nhỏ đếm giây mọc lại. Dọn đủ 15 bãi thì trứng nở. Rảnh thì ra đường đánh úp giúp đồng đội.</p>
+  <p><b>Mắt và máy quét:</b> Mắt Lá cho cả đội thấy quanh chỗ cắm, đối phương không thấy mắt. Ốc Quét làm mắt của đối phương hiện ra và mù, đánh ba đòn là vỡ, được 30 vàng. Mỗi lúc chỉ mang một trong hai, đổi ở nhà.</p>
+  <p><b>Quái lớn:</b> Sương Long cho hồi chiêu nhanh. Hỏa Long làm đòn đánh thiêu cháy. Rồng Cổ ở hang dưới sông cho cả đội thêm sát thương, phép, giáp đến hết trận, cộng dồn. Baron Bạo Long ở hang trên sông cho Uy Baron: mạnh hơn, lính đi cùng công thành dữ hơn, về nhà nhanh hơn.</p>
   <p><b>Bụi rậm:</b> đứng trong bụi thì đối phương ngoài bụi không thấy bạn.</p>
   <button type="button" class="go" id="helpX">Đã hiểu</button></div></section>
 <div id="tip" hidden></div><div id="toast" aria-live="polite"></div><div id="fps" hidden></div>

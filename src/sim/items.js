@@ -20,6 +20,7 @@ export const ITEMS = {
   fang0: i('Nanh Non', 400, { ad: 8, hp: 80, vamp: .025 }, start({ about: 'Khởi đầu cho con đánh thường.' })),
   shell0: i('Vỏ Non', 400, { hp: 110, regen: 6 }, start({ about: 'Khởi đầu cho con đỡ đòn.' })),
   ring0: i('Hổ Phách Non', 400, { ap: 15, hp: 70, mreg: 4 }, start({ about: 'Khởi đầu cho con dùng phép.' })),
+  hunt0: i('Trứng Thợ Săn', 400, { hp: 60 }, start({ hunt: 1, about: 'Khởi đầu cho người đi rừng. Hồi Phục đổi thành Kết Liễu. Đánh quái đau hơn và hồi máu, nhưng lính chỉ cho 60% vàng. Dọn đủ 15 bãi thì trứng nở: hết chiếm ô đồ, lính cho đủ vàng, Kết Liễu mạnh thêm 150.' })),
   potion: i('Quả Hồi Máu', 50, {}, start({ use: 1, about: 'Ăn để hồi 150 máu trong 10 giây. Mang tối đa 5 quả.' })),
   // ---- parts ----
   claw1: i('Vuốt Bén', 350, { ad: 10 }, part()), jaw1: i('Hàm Thép', 850, { ad: 25 }, part()), sinew1: i('Gân Thép', 300, { as: .12 }, part()), luck1: i('Mắt Ưng', 600, { crit: .15 }, part()),

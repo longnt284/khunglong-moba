@@ -1,8 +1,8 @@
 // Mouse, keys and thumbs, turned into orders for one champion. Nothing here decides what is allowed: the rules do.
-import { M } from '../fx/shapes.js'; import { EL } from '../elements.js'; import { CHAMPS, SPELLS } from '../sim/champs.js'; import { TROOPS } from '../sim/units.js';
-const TROOP = Object.keys(TROOPS), { hypot, atan2, sin, cos, min, max, abs } = Math;
-/** two layouts: walk with WASD (the right button works too), or walk with the right button alone and keep QWER. 0-3 skills, 4-5 spells, 6 fruit */
-const SETS = { wasd: { KeyQ: 0, KeyF: 1, KeyE: 2, KeyR: 3, Digit1: 4, Digit2: 5, Digit3: 6 }, qwer: { KeyQ: 0, KeyW: 1, KeyE: 2, KeyR: 3, KeyD: 4, KeyF: 5, Digit1: 6 } }, LABELS = { wasd: ['Q', 'F', 'E', 'R', '1', '2', '3'], qwer: ['Q', 'W', 'E', 'R', 'D', 'F', '1'] }, WALK = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
+import { M } from '../fx/shapes.js'; import { EL } from '../elements.js'; import { CHAMPS, spells } from '../sim/champs.js'; import { EYES } from '../sim/units.js';
+const { hypot, atan2, sin, cos, min, max, abs } = Math;
+/** two layouts: walk with WASD (the right button works too), or walk with the right button alone and keep QWER. 0-3 skills, 4-5 spells, 6 fruit, 7 ward or scanner */
+const SETS = { wasd: { KeyQ: 0, KeyF: 1, KeyE: 2, KeyR: 3, Digit1: 4, Digit2: 5, Digit3: 6, KeyC: 7, Digit4: 7 }, qwer: { KeyQ: 0, KeyW: 1, KeyE: 2, KeyR: 3, KeyD: 4, KeyF: 5, Digit1: 6, KeyC: 7, Digit4: 7 } }, LABELS = { wasd: ['Q', 'F', 'E', 'R', '1', '2', '3', 'C'], qwer: ['Q', 'W', 'E', 'R', 'D', 'F', '1', 'C'] }, WALK = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
 /** g: { eye, views, houses, shapes, T, opt, touch, send(m), self(), playing(), key(code, down) } */
 export class Controls {
   constructor(cv, g) {
@@ -16,16 +16,16 @@ export class Controls {
   }
   get wasd() { return !this.touch && this.opt.keys !== 'qwer'; }
   get keys() { return SETS[this.opt.keys] || SETS.wasd; }
-  /** what is written on the button of a skill (0-3), a spell (4-5) or the fruit (6) */
+  /** what is written on the button of a skill (0-3), a spell (4-5), the fruit (6), the ward or scanner (7) */
   label(i) { return (LABELS[this.opt.keys] || LABELS.wasd)[i]; }
   enemy(v) { return v.team !== this.views.team; }
   press(e) {
-    const c = e.code, i = this.keys[c]; if (i === 6) { this.send({ k: 'pot' }); return true; } if (i < 4 && (e.shiftKey || e.ctrlKey || e.altKey)) { this.send({ k: 'learn', i }); return true; } if (i >= 0) { if (this.opt.fast || this.skill(i).aim === 'self') this.fire(i); else this.startAim(i, c); return true; }
+    const c = e.code, i = this.keys[c]; if (i === 6) { this.send({ k: 'pot' }); return true; } if (i < 4 && (e.shiftKey || e.ctrlKey || e.altKey)) { this.send({ k: 'learn', i }); return true; } if (i >= 0) { if (this.opt.fast || this.skill(i).aim === 'self' || this.skill(i).aim === 'wild') this.fire(i); else this.startAim(i, c); return true; }
     if (this.wasd) { if (c in WALK) return true; if (c === 'KeyX') { this.send({ k: 'stop' }); return true; } } else if (c === 'KeyA') { this.look(); this.send({ k: 'amove', x: this.at.x, z: this.at.z }); this.mark(this.at.x, this.at.z, 1); return true; } else if (c === 'KeyS') { this.send({ k: 'stop' }); return true; } if (c === 'KeyB') { this.send({ k: 'recall' }); return true; } if (c === 'KeyG') { this.look(); this.send({ k: 'ping', x: this.at.x, z: this.at.z, w: this.hover && this.enemy(this.hover) ? 1 : 0 }); return true; }
     if (c === 'Space') { this.eye.hold = true; return true; } if (c === 'KeyY') { this.eye.locked = !this.eye.locked; this.note(this.eye.locked ? 'Máy quay bám theo bạn' : 'Máy quay tự do, đưa chuột ra mép để dời'); return true; } return false;
   }
-  /** the skill (0-3) or spell (4-5) behind a button */
-  skill(i) { return i < 4 ? CHAMPS[this.self().ch].k[i] : SPELLS[i - 4]; }
+  /** the skill (0-3), spell (4-5), ward or scanner (7) behind a button */
+  skill(i) { const s = this.self(); return i < 4 ? CHAMPS[s.ch].k[i] : i === 7 ? (s.tr ? { aim: 'self' } : { aim: 'point', range: EYES[0].range, r: 1.1 }) : spells(s.hunt)[i - 4]; }
   me() { const s = this.self(); return s && this.views.m.get(s.id); }
   // ---- what is under the pointer ----------------------------------------------------------
   look() {
@@ -46,11 +46,15 @@ export class Controls {
   stopAim() { this.aim = null; for (const k in this.marks) { if (this.marks[k]) this.marks[k].dead = true; } this.marks = {}; }
   /** where a skill goes: the pointer, or the drag of a thumb, or the best target when nothing was pointed at */
   target(i) {
-    const me = this.me(); if (!me) return null; const k = this.skill(i), R = k.range || k.r || 8; if (this.touch) { const d = this.drag; if (d && d.i === i && hypot(d.x, d.y) > 14) { const l = hypot(d.x, d.y), f = min(1, l / 74) * R, x = me.x + (d.x / l) * f, z = me.z + (d.y / l) * f; return { x, z, id: this.near(x, z, 5, k.aim === 'ally')?.id }; } const v = this.near(me.x, me.z, R + 3, k.aim === 'ally', k.champ); return v ? { x: v.x, z: v.z, id: v.id } : { x: me.x + sin(me.yaw) * R * .8, z: me.z + cos(me.yaw) * R * .8 }; }
+    const me = this.me(); if (!me) return null; const k = this.skill(i), R = k.range || k.r || 8; if (this.touch) { const d = this.drag; if (d && d.i === i && hypot(d.x, d.y) > 14) { const l = hypot(d.x, d.y), f = min(1, l / 74) * R, x = me.x + (d.x / l) * f, z = me.z + (d.y / l) * f; return { x, z, id: this.near(x, z, 5, k.aim === 'ally')?.id }; } if (i === 7) return { x: me.x + sin(me.yaw) * 4, z: me.z + cos(me.yaw) * 4 }; const v = this.near(me.x, me.z, R + 3, k.aim === 'ally', k.champ); return v ? { x: v.x, z: v.z, id: v.id } : { x: me.x + sin(me.yaw) * R * .8, z: me.z + cos(me.yaw) * R * .8 }; }
     this.look(); const ally = k.aim === 'ally', h = this.hover; let v = h && !h.house && this.enemy(h) !== ally && (!ally || h.kind === 'champ') ? h : null; if (!v && (k.aim === 'unit' || ally)) v = this.near(this.at.x, this.at.z, 3.2, ally, k.champ); return { x: v && k.aim !== 'point' ? v.x : this.at.x, z: v && k.aim !== 'point' ? v.z : this.at.z, id: v?.id };
   }
-  near(x, z, r, ally, champ) { let b = null, s = 1e9; const me = this.self().id; for (const v of this.views.list) { if (v.dead || v.id === me || this.enemy(v) === !!ally || ((ally || champ) && v.kind !== 'champ')) continue; const d = hypot(v.x - x, v.z - z) - v.r; if (d > r) continue; const q = d + (v.kind === 'champ' ? 0 : v.kind === 'wild' ? 5 : 9) + (v.hp / v.mx) * 2; if (q < s) { s = q; b = v; } } return b; }
-  fire(i) { const t = this.target(i); if (!t) return; this.send(i < 4 ? { k: 'cast', i, x: t.x, z: t.z, id: t.id } : { k: 'sum', i: i - 4, x: t.x, z: t.z }); }
+  near(x, z, r, ally, champ) { let b = null, s = 1e9; const me = this.self().id; for (const v of this.views.list) { if (v.dead || v.id === me || v.kind === 'ward' || this.enemy(v) === !!ally || ((ally || champ) && v.kind !== 'champ')) continue; const d = hypot(v.x - x, v.z - z) - v.r; if (d > r) continue; const q = d + (v.kind === 'champ' ? 0 : v.kind === 'wild' ? 5 : 9) + (v.hp / v.mx) * 2; if (q < s) { s = q; b = v; } } return b; }
+  fire(i) {
+    const s = this.self(), k = this.skill(i), me = this.me(); if (!me) return; if (i === 7) { if (s.tw < 1) return this.note(`${EYES[s.tr].name} hồi sau ${s.tc} giây`); const t = this.target(i); return this.send({ k: 'eye', x: t.x, z: t.z }); }
+    if (k.aim === 'wild') { this.look(); const h = this.hover, ok = (v) => v.kind === 'wild' && !v.dead && hypot(v.x - me.x, v.z - me.z) - v.r - me.r <= k.range; if (s.sum[1] <= 0 && !this.views.list.some(ok)) return this.note('Chưa có quái rừng nào trong tầm 7 mét'); return this.send({ k: 'sum', i: 1, id: h && ok(h) ? h.id : 0, x: me.x, z: me.z }); }
+    const t = this.target(i); if (!t) return; this.send(i < 4 ? { k: 'cast', i, x: t.x, z: t.z, id: t.id } : { k: 'sum', i: i - 4, x: t.x, z: t.z });
+  }
   shape(key, o) { let q = this.marks[key]; if (!q || q.dead) q = this.marks[key] = this.shapes.add({ geo: 'disc', el: 0, life: 1e9, hold: 1, x: 0, z: 0, s: [1, 1, 1], a: .9, ...o }); if (!q) return; q.me.position.set(o.x, 0, o.z); q.me.scale.set(...o.s); q.me.rotation.y = o.yaw || 0; q.u.uP.value.set(...o.p, 0, 0, 0); }
   /** paints the reach of the skill that is being aimed */
   draw() {
@@ -72,8 +76,6 @@ export class Controls {
     const on = this.playing() && s && me && !me.dead; let tg = on && s.tgt ? this.views.at(s.tgt) : null; if (tg?.dead) tg = null; const R = on ? s.S.range : 1; let close = o === 'always'; if (on && o === 'near') { close = !!tg; if (!close) for (const v of this.views.list) if (!v.dead && this.enemy(v) && v.o?.visible && hypot(v.x - me.x, v.z - me.z) - v.r < R + 4) { close = true; break; } }
     put('own', on && close && o !== 'off', on && { col: this.pale, x: me.x, z: me.z, s: [R, 1, R], p: [.05 / R, .01], a: .55 }); const r = tg ? tg.r : 1, inr = tg && hypot(tg.x - me.x, tg.z - me.z) <= R + r; put('tgt', !!tg, tg && { col: this.red, x: tg.x, z: tg.z, s: [r + .12, 1, r + .12], p: [.16 / r, inr ? .3 : .08], a: inr ? .95 : .55 });
   }
-  /** what one blow of mine does to this lane troop now */
-  one(v) { const l = this.self()?.lh; return v.kind === 'minion' && l ? l[TROOP.indexOf(v.name)] || 0 : 0; }
   // ---- every frame ---------------------------------------------------------------------------
   update(dt) {
     this.guard(); this.reach(); this.tt -= dt; if (this.left && this.playing() && (this.lt -= dt) <= 0) { this.lt = .12; this.hunt(false); } if (this.playing()) this.walk(dt); else this.went = false; const e = this.edge; e.x = e.z = 0; if (!this.playing()) { this.hover = null; this.cv.style.cursor = ''; if (this.aim) this.stopAim(); } else if (this.touch) this.draw();
@@ -89,7 +91,7 @@ export class Controls {
   /** thumb lets go of the stick */
   halt() { this.stick = null; }
   /** nearest thing worth hitting within r of me, champions first, open houses too */
-  reachable(r) { const me = this.me(); let v = this.near(me.x, me.z, r), s = v ? hypot(v.x - me.x, v.z - me.z) + (v.kind === 'champ' ? 0 : 3) : 1e9; for (const h of this.houses.list) { const d = hypot(h.x - me.x, h.z - me.z) - h.r; if (!h.dead && h.open && this.enemy(h) && d < r && d + 1 < s) { s = d + 1; v = h; } } return v; }
+  reachable(r) { const me = this.me(); let v = this.near(me.x, me.z, r), s = v ? hypot(v.x - me.x, v.z - me.z) + (v.kind === 'champ' ? 0 : 3) : 1e9; for (const h of this.houses.list) { const d = hypot(h.x - me.x, h.z - me.z) - h.r; if (!h.dead && h.open && this.enemy(h) && d < r && d + 1 < s) { s = d + 1; v = h; } } if (!v) for (const w of this.views.list) if (w.kind === 'ward' && !w.dead && this.enemy(w) && hypot(w.x - me.x, w.z - me.z) - w.r < r) v = w; return v; }
   /** big round button: whoever makes most sense to hit from here */
-  strike() { const me = this.me(); if (!me) return; const R = this.self().S.range + 1.5; let ripe = null; for (const q of this.views.list) if (!q.dead && q.kind === 'minion' && this.enemy(q) && q.hp <= this.one(q) && hypot(q.x - me.x, q.z - me.z) - q.r < R && (!ripe || q.hp < ripe.hp)) ripe = q; const v = ripe || this.reachable(this.self().S.range + (this.went ? 0 : 5)); if (v) { this.tgt = v.id; this.tt = .45; if (this.went) this.st = 0; else this.attack(v); } else if (this.went) return; else this.send({ k: 'amove', x: me.x + sin(me.yaw) * 7, z: me.z + cos(me.yaw) * 7 }); }
+  strike() { const me = this.me(); if (!me) return; const v = this.reachable(this.self().S.range + (this.went ? 0 : 5)); if (v) { this.tgt = v.id; this.tt = .45; if (this.went) this.st = 0; else this.attack(v); } else if (this.went) return; else this.send({ k: 'amove', x: me.x + sin(me.yaw) * 7, z: me.z + cos(me.yaw) * 7 }); }
 }

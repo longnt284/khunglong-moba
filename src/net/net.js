@@ -1,7 +1,7 @@
 // Peer to peer rooms. The oldest member hosts the world; if they leave, the next oldest takes over.
 // Two public meeting points (nostr and mqtt) are used at once to find each other; tabs of one browser use a BroadcastChannel.
 const RELAY = new URLSearchParams(location.search).get('relay'); // tests point this at a local relay
-export const PROTOCOL = 4, MAX = 10; const APP = 'khung-long-dai-chien-v' + PROTOCOL;
+export const PROTOCOL = 5, MAX = 10; const APP = 'khung-long-dai-chien-v' + PROTOCOL;
 const uid = () => [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
 export class Net {
   constructor(on) { this.on = on; this.id = uid(); this.peers = new Map(); this.links = []; this.code = null; this.born = performance.now(); this.host = this.id; this.lost = 0; }

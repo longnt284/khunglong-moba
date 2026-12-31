@@ -1,6 +1,6 @@
 # Khủng Long Đại Chiến: MOBA 5 đấu 5
 
-Game MOBA 3D chạy ngay trên trình duyệt. Góc nhìn thứ ba từ trên cao, ba đường, rừng, trụ, cửa hàng. Hai mươi khủng long, năm vai trò, 86 món đồ trong chín nhánh. Chơi một mình với bot hoặc mời tối đa 10 người vào cùng phòng.
+Game MOBA 3D chạy ngay trên trình duyệt. Góc nhìn thứ ba từ trên cao, ba đường, rừng, trụ, cửa hàng. Hai mươi khủng long, năm vai trò, 87 món đồ trong chín nhánh. Chơi một mình với bot hoặc mời tối đa 10 người vào cùng phòng.
 
 ## Chạy thử
 
@@ -42,7 +42,27 @@ Mỗi con có một nội tại, bốn chiêu, trang phục và ba lối lên đ
 
 - Vòng mảnh quanh bạn là tầm đánh. Vòng dưới chân mỗi con là đúng thân của nó: hai vòng chạm nhau thì đánh tới.
 - Thanh dưới máu của bạn là nhịp đánh. Phần cam là lúc vung đòn, đi mất trước vạch trắng thì mất đòn. Phần sáng là chờ đòn kế. Vàng là sẵn sàng.
-- Trên máu lính có vạch trắng: máu tụt qua vạch thì một đòn là chết. Lúc đó thanh máu chuyển vàng và hiện chữ ĐÁNH.
+- Game không báo lúc nào một đòn là đủ. Mỗi vạch trên thanh máu lính là 100 máu, so với sát thương của bạn mà canh.
+- **Chuỗi đòn cuối**: từ con lính thứ ba liên tiếp, mỗi con thêm 1 đến 4 vàng, cứ mười con thêm 20 vàng. Để lỡ một con trong tầm đánh hoặc vừa đánh trúng thì chuỗi về 0. Đồng đội ăn, hoặc bạn đang bị tướng đánh hay khống chế, thì không tính là lỡ.
+
+## Đi rừng
+
+- Mua **Trứng Thợ Săn** lúc đầu trận. Phép Hồi Phục đổi thành **Kết Liễu**: sát thương chuẩn lên một quái rừng, rồng hay baron, hồi 50 giây.
+- Trứng làm bạn đánh quái đau hơn và hồi máu, đổi lại lính chỉ cho 60% vàng. Dọn đủ 15 bãi (rồng, baron tính bằng ba) thì trứng nở: ô đồ trống lại, lính cho đủ vàng, Kết Liễu mạnh thêm 150.
+- Quái ra ở giây 35. Bãi thường mọc lại sau 85 giây, Sương Long và Hỏa Long sau 130 giây. Bản đồ nhỏ đếm giây bãi của đội bạn. Bãi bên kia bị dọn mà đội bạn không thấy thì vẫn hiện như còn.
+- Đội không có người đi rừng thì một bot đi. Có người mua trứng thì bot đi rừng ra đường.
+
+## Mắt và máy quét
+
+Mỗi người mang một trong hai, đổi ở nhà (chuột phải vào nút, hoặc trong cửa hàng).
+
+| | Mắt Lá | Ốc Quét |
+| --- | --- | --- |
+| Tác dụng | Nhìn quanh 11 mét, cắm trong bụi thì thấy cả bụi | 9 giây, mắt đối phương quanh bạn 11 mét hiện ra và mù |
+| Lượt | Giữ 2, hồi 105 đến 70 giây | Giữ 1, hồi 80 đến 55 giây |
+| Giới hạn | Ba mắt mỗi người, sống 95 đến 150 giây | |
+
+Đối phương chỉ thấy mắt trong 1,5 giây đầu hoặc khi có máy quét. Phá mắt mất ba đòn thường, được 30 vàng. Số liệu ở `EYES`, `HUNT`, `RUN` trong `src/sim/units.js`.
 
 ## Trang bị
 
@@ -68,7 +88,8 @@ Mặc định dùng được cả WASD và chuột phải cùng lúc.
 | Chuột trái | Đánh. Giữ để đánh liên tục, vừa đi vừa đánh được |
 | Q F E R | Bốn chiêu. Giữ để xem tầm, thả để tung |
 | Shift + phím chiêu | Nâng chiêu |
-| 1, 2, 3 | Tốc Biến, Hồi Phục, quả hồi máu |
+| 1, 2, 3 | Tốc Biến, Hồi Phục (đi rừng là Kết Liễu), quả hồi máu |
+| C hoặc 4 | Cắm mắt hoặc bật máy quét |
 | X, B, P, G, Tab | Dừng, về nhà, cửa hàng, báo hiệu, bảng điểm |
 
 Trong Cài đặt có kiểu thứ hai: chỉ đi bằng chuột phải, chiêu nằm ở Q W E R, phép ở D F. Trên điện thoại dùng cần ảo và nút chiêu.

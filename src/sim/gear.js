@@ -6,6 +6,7 @@
 //   cast(s,u,i)            I used a skill                 aid(s,u,e,v)          I healed or shielded somebody
 //   crit(s,u,e)            my blow was critical           est(s,u)              extra harm of the next blow to a lane troop, for the last-hit mark
 // u.g holds the private timers of all items of a champion.
+import { HUNT } from './units.js';
 const { min, max, atan2, abs, PI } = Math, lerp = (u, a, b) => a + ((b - a) * (u.lv - 1)) / 17, melee = (u) => !u.shoots;
 const wrap = (a) => { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; };
 const ready = (s, u, k, cd) => { if (s.t < (u.g[k] || 0)) return false; u.g[k] = s.t + cd; return true; };
@@ -23,6 +24,8 @@ const charged = (id, v) => ({
 const lifeline = (id, at, cd, v, only) => ({ struck(s, u, by, d, ty) { if (u.hp < u.S.mx * at && (!only || ty === only) && ready(s, u, id, cd)) { s.shield(u, u, v(u), 4, id); show(s, u, id); } } });
 
 export const GEAR = {
+  // the hunter's egg, also after it hatched
+  hunt0: { hit(s, u, e) { if (e.kind !== 'wild') return; s.heal(u, u, HUNT.mend(u), 2); burn(s, u, e, HUNT.burn(u)); }, skill(s, u, e) { if (e.kind === 'wild') s.dot(u, e, HUNT.burn(u) * 2, 2, 'm', 'hunt'); } },
   // critical strikes
   gale: { hit(s, u, e) { if (s.t - (u.g.galeT || 0) > 2.5) u.g.gale = 0; u.g.galeT = s.t; if (++u.g.gale >= 4) { u.g.gale = 0; s.add(u, { k: 'asp', v: .3, t: 3, tag: 'gale' }); s.add(u, { k: 'slip', v: 1, t: 3, tag: 'gale' }); show(s, u, 'gale'); } } },
   thunder: { hit(s, u, e) { if (!count(u, 'thunder', 4)) return; const l = [e, ...near(s, u, e.x, e.z, 7, e).slice(0, 4)], v = lerp(u, 60, 150); s.fx('chain', 2, [u.id, ...l.map((q) => q.id)]); for (const q of l) burn(s, u, q, v); }, est: (s, u) => (((u.g.thunder || 0) + 1) % 4 ? 0 : lerp(u, 60, 150)) },

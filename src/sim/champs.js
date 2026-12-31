@@ -24,5 +24,9 @@ export function tell(sk, r, S) {
 export const SPELLS = [
   { name: 'Tốc Biến', ic: 'dash', cd: 150, aim: 'point', range: 8, text: 'Dịch chuyển tức thì 8 mét về hướng trỏ, qua được tường.' },
   { name: 'Hồi Phục', ic: 'heart', cd: 120, aim: 'self', r: 14, text: 'Hồi máu ngay cho mình và đồng minh yếu nhất ở gần, cả hai chạy nhanh thêm 30% trong 1,5 giây.' },
+  // takes the place of the second one for whoever carries the hunter's egg
+  { name: 'Kết Liễu', ic: 'finish', cd: 50, aim: 'wild', range: 7, text: 'Cắn một quái rừng, rồng hay baron: sát thương chuẩn, không gì giảm được. Hồi 10% máu cho bạn.' },
 ];
+/** the two spells of a champion: hunters trade the healing one for the finishing bite */
+export const spells = (hunt) => [SPELLS[0], SPELLS[hunt ? 2 : 1]];
 
