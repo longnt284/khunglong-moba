@@ -10,7 +10,7 @@ export default {
   raptor: {
     name: 'Dạ Trảo', species: 'Velociraptor', role: 'assassin', el: EL.dark, len: 4.3, r: 1.05, hard: 2, dmg: 'p', wu: .2,
     about: 'Bóng đêm có vuốt. Luôn tìm đường ra sau lưng con mồi.',
-    st: { hp: [600, 100], mp: [300, 40], ad: [62, 3.3], ar: [30, 4.3], mr: [32, 1.6], as: [.74, .03], ms: 7, range: 1.8 },
+    st: { hp: [610, 101], mp: [300, 40], ad: [63, 3.35], ar: [30, 4.3], mr: [32, 1.6], as: [.74, .03], ms: 7, range: 1.8 },
     order: [0, 2, 1], paths: { 'Sát lực': ['fang0', 'boots', 'night', 'iron3', 'phantom', 'pierce', 'debt', 'veil'], 'Dồn sát thương': ['fang0', 'boots', 'debt', 'wise3', 'crush', 'pierce', 'night', 'deathdance'], 'Bền bỉ': ['fang0', 'boots', 'cleave', 'mercury3', 'night', 'survivor', 'deathdance', 'pierce'] },
     p: { name: 'Đâm Sau Lưng', ic: 'eye', text: 'Đòn đánh và Vồ Mồi từ sau lưng tướng địch mạnh thêm 22%. Hạ hoặc góp sức hạ tướng: Vồ Mồi hồi ngay, chạy nhanh thêm 30% trong 2,5 giây.' },
     k: [
@@ -29,7 +29,7 @@ export default {
   utah: {
     name: 'Lôi Nha', species: 'Utahraptor', role: 'assassin', el: EL.volt, len: 5, r: 1.15, hard: 3, dmg: 'm', wu: .22,
     about: 'Tia chớp sống. Lao vào, phóng điện rồi giật lùi về chỗ cũ.',
-    st: { hp: [595, 98], mp: [380, 48], ad: [58, 3], ar: [28, 4.2], mr: [34, 1.8], as: [.68, .022], ms: 6.9, range: 2 },
+    st: { hp: [605, 100], mp: [380, 48], ad: [58, 3], ar: [28, 4.2], mr: [34, 1.8], as: [.68, .022], ms: 6.9, range: 2 },
     order: [0, 1, 2], paths: { 'Dồn phép': ['ring0', 'boots', 'storm', 'witch3', 'duskflame', 'crown', 'void', 'hourglass'], 'Đánh rồi chém': ['ring0', 'boots', 'seal', 'wise3', 'storm', 'crown', 'void', 'soulring'], 'Trụ lâu': ['ring0', 'boots', 'soulring', 'mercury3', 'mask', 'hourglass', 'void', 'crown'] },
     p: { name: 'Tích Điện', ic: 'bolt', text: 'Chiêu trúng tướng để lại một điện tích. Đủ ba điện tích thì nổ, gây 30 cộng 10 mỗi cấp cộng 30% phép và làm giật 0,3 giây.' },
     k: [
@@ -48,7 +48,7 @@ export default {
   allo: {
     name: 'Huyết Nha', species: 'Allosaurus', role: 'assassin', el: EL.blood, len: 5.4, r: 1.25, hard: 2, dmg: 'p', wu: .22,
     about: 'Ngửi thấy máu là không buông. Rạch vết thương rồi hút cạn.',
-    st: { hp: [625, 104], mp: [290, 38], ad: [63, 3.4], ar: [31, 4.4], mr: [32, 1.7], as: [.7, .029], ms: 6.95, range: 1.9 },
+    st: { hp: [635, 105], mp: [290, 38], ad: [64, 3.5], ar: [31, 4.4], mr: [32, 1.7], as: [.7, .029], ms: 6.95, range: 1.9 },
     order: [0, 1, 2], paths: { 'Chảy máu': ['fang0', 'boots', 'cleave', 'iron3', 'axe', 'night', 'deathdance', 'bloodfang'], 'Sát lực': ['fang0', 'boots', 'night', 'wise3', 'breaker', 'pierce', 'debt', 'deathdance'], 'Trâu máu': ['fang0', 'boots', 'axe', 'mercury3', 'survivor', 'deathdance', 'maw', 'giant'] },
     p: { name: 'Mùi Máu', ic: 'drop', text: 'Đòn đánh và chiêu rạch vết thương, chồng 5 lần, chảy máu trong 5 giây. Tướng địch dưới 40% máu trong 25 mét bị lộ vị trí, và Huyết Nha chạy nhanh thêm 18% khi có con mồi như vậy.' },
     k: [
@@ -69,7 +69,7 @@ export default {
   micro: {
     name: 'Vũ Ảnh', species: 'Microraptor', role: 'assassin', el: EL.wind, len: 4.2, r: .95, hard: 3, dmg: 'p', shot: 'feather', shotSize: .3, sv: 34, wu: .2,
     about: 'Bốn cánh, trăm lưỡi lông. Rải lông khắp nơi rồi gọi tất cả về.',
-    st: { hp: [560, 94], mp: [310, 40], ad: [58, 3.1], ar: [26, 4], mr: [31, 1.5], as: [.72, .028], ms: 7, range: 6.8 },
+    st: { hp: [555, 92], mp: [310, 40], ad: [57, 3], ar: [26, 4], mr: [31, 1.5], as: [.72, .028], ms: 7, range: 6.8 },
     order: [0, 1, 2], paths: { 'Sát lực': ['fang0', 'boots', 'phantom', 'wise3', 'debt', 'pierce', 'night', 'veil'], 'Chí mạng': ['fang0', 'boots', 'scythe', 'swift3', 'crush', 'gale', 'pierce', 'bloodfang'], 'Dồn sát thương': ['fang0', 'boots', 'night', 'witch3', 'breaker', 'crush', 'pierce', 'debt'] },
     p: { name: 'Lông Rơi', ic: 'leaf', text: 'Chiêu và mỗi đòn đánh thứ ba để lại lông vũ trên đất trong 7 giây, tối đa 9 chiếc. Gọi Lông sẽ kéo tất cả về.' },
     k: [

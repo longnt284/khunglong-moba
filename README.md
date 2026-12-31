@@ -48,6 +48,15 @@ Mỗi con có một nội tại, bốn chiêu, trang phục và ba lối lên đ
 
 Mỗi món lớn ghép từ các mảnh nhỏ, mảnh đã có được trừ vào giá. Chín nhánh: chí mạng, tốc đánh, sát lực, đấu sĩ, phép thuật, giáp và máu, kháng phép, hỗ trợ, giày. Mỗi món lớn có hiệu ứng riêng khi đánh. Số liệu ở `src/sim/items.js`, hiệu ứng ở `src/sim/gear.js`, tranh ở `src/ui/itemart.js`.
 
+## Bản đồ và hai hang quái
+
+Ba đường lát đá, sông chảy chéo giữa bản đồ có bốn thác nước. Hai đầu sông là hai hang:
+
+- **Hang Rồng Cổ** (góc dưới phải): cả đội hạ được thì nhận **Máu Rồng**, cộng chỉ số cho tới hết trận. Mỗi con cộng dồn thêm một lần.
+- **Hang Baron Bạo Long** (góc trên trái): cả đội nhận **Uy Baron** trong 130 giây. Sát thương tăng, về nhà nhanh hơn, lính đứng gần khỏe hơn hẳn. Dùng để phá trụ.
+
+Số liệu ở `src/sim/units.js`, hình khối ở `src/world/props.js`.
+
 ## Điều khiển
 
 Mặc định dùng được cả WASD và chuột phải cùng lúc.

@@ -4,7 +4,7 @@ export default {
   para: {
     name: 'Quang Ca', species: 'Parasaurolophus', role: 'healer', el: EL.light, len: 5.6, r: 1.25, hard: 2, dmg: 'm', shot: 'orb', shotSize: .3, wu: .22,
     about: 'Nhạc trưởng ánh sáng. Mỗi chiêu thứ ba là một nốt cao.',
-    st: { hp: [570, 94], mp: [400, 52], ad: [51, 2.8], ar: [27, 4.2], mr: [31, 1.4], as: [.64, .02], ms: 6.6, range: 10.5 },
+    st: { hp: [595, 98], mp: [400, 52], ad: [52, 2.9], ar: [29, 4.4], mr: [31, 1.4], as: [.64, .02], ms: 6.6, range: 10.5 },
     order: [1, 2, 0], paths: { 'Nhạc trưởng': ['ring0', 'boots', 'censer', 'wise3', 'spring', 'rainfall', 'warhorn', 'frost2'], 'Hồi máu lớn': ['ring0', 'boots', 'spring', 'wise3', 'rainfall', 'censer', 'aegis', 'hourglass'], 'Phép gây hại': ['ring0', 'boots', 'hunter', 'witch3', 'mask', 'storm', 'void', 'crown'] },
     p: { name: 'Nốt Cao', ic: 'note', text: 'Mỗi chiêu thứ ba (trừ chiêu cuối) được ngân lên: Sóng Âm làm choáng 0,7 giây, Khúc Lành mạnh thêm 40%, Hành Khúc kéo dài gấp rưỡi và chạy nhanh hơn. Đồng minh được chữa chạy nhanh thêm 10%.' },
     k: [
@@ -23,7 +23,7 @@ export default {
   theri: {
     name: 'Mộc Linh', species: 'Therizinosaurus', role: 'healer', el: EL.wood, len: 5.2, r: 1.25, hard: 2, dmg: 'm', shot: 'orb', shotSize: .3, wu: .23,
     about: 'Thần rừng vuốt dài. Trồng hoa chữa lành khắp trận địa.',
-    st: { hp: [590, 97], mp: [390, 50], ad: [52, 2.9], ar: [29, 4.3], mr: [31, 1.5], as: [.64, .02], ms: 6.6, range: 9.6 },
+    st: { hp: [605, 100], mp: [390, 50], ad: [53, 3], ar: [30, 4.4], mr: [31, 1.5], as: [.64, .02], ms: 6.6, range: 9.6 },
     order: [1, 2, 0], paths: { 'Thần rừng': ['ring0', 'boots', 'spring', 'wise3', 'censer', 'warhorn', 'rainfall', 'glacier'], 'Trói chân': ['ring0', 'boots', 'hunter', 'wise3', 'frost2', 'rainfall', 'spring', 'hourglass'], 'Trâu bò': ['shell0', 'boots', 'warhorn', 'iron3', 'glacier', 'aegis', 'spring', 'bark'] },
     p: { name: 'Cỏ Lành', ic: 'leaf', text: 'Tướng đồng minh trong 9 mét hồi 0,7% máu tối đa mỗi giây. Chiêu hồi máu lên đồng minh dưới 40% máu mạnh thêm 30%.' },
     k: [
@@ -60,7 +60,7 @@ export default {
   iguan: {
     name: 'Hiền Trượng', species: 'Iguanodon', role: 'healer', el: EL.amber, len: 5.8, r: 1.35, hard: 1, dmg: 'm', shot: 'resin', shotSize: .32, wu: .24,
     about: 'Trưởng lão nhựa hổ phách. Chữa bền, giữ chân giỏi, khó hạ.',
-    st: { hp: [610, 101], mp: [400, 52], ad: [53, 3], ar: [31, 4.4], mr: [32, 1.6], as: [.63, .02], ms: 6.55, range: 8.8 },
+    st: { hp: [590, 97], mp: [400, 52], ad: [53, 3], ar: [31, 4.4], mr: [32, 1.6], as: [.63, .02], ms: 6.55, range: 8.8 },
     order: [1, 2, 0], paths: { 'Trưởng lão': ['ring0', 'boots', 'spring', 'wise3', 'rainfall', 'censer', 'warhorn', 'aegis'], 'Trâu bò': ['shell0', 'boots', 'warhorn', 'iron3', 'glacier', 'spring', 'bark', 'aegis'], 'Giữ chân': ['ring0', 'boots', 'hunter', 'wise3', 'frost2', 'rainfall', 'hourglass', 'spring'] },
     p: { name: 'Nhựa Lành', ic: 'drop', text: 'Máu mà Hiền Trượng hồi cho đồng minh còn ngấm thêm 35% trong 4 giây. Đồng minh đang được ngấm nhựa thêm 12 giáp và kháng phép.' },
     k: [

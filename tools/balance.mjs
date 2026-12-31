@@ -2,7 +2,7 @@
 //   node tools/balance.mjs [matches] [first seed] [level] [file to add the results to]
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import os from 'node:os'; import fs from 'node:fs';
 import { Sim, DT } from '../src/sim/sim.js'; import { lineup } from '../src/sim/line.js'; import { CHAMPS, IDS } from '../src/sim/champs.js';
-const N = +process.argv[2] || 48, S0 = +process.argv[3] || 0, L = +(process.argv[4] ?? 1), F = process.argv[5];
+const N = +(process.argv[2] ?? 48), S0 = +process.argv[3] || 0, L = +(process.argv[4] ?? 1), F = process.argv[5];
 if (!isMainThread) for (const m of workerData.l) {
   const l = lineup([], 1, m * 17 + 3); l.forEach((s) => (s.lvl = workerData.L)); const s = new Sim(l, m + 1); while (s.over < 0 && s.t < 3000) { s.step(DT); s.ev.length = 0; }
   parentPort.postMessage({ m, over: s.over, t: s.t, c: s.champs.map((c) => [c.ch, c.team, c.k, c.d, c.a, Math.round(c.earned), Math.round(c.dealt), Math.round(c.healed), Math.round(c.tanked), c.cs]) });

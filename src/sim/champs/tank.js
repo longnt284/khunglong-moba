@@ -6,11 +6,11 @@ export default {
     about: 'Tảng đá biết lăn. Cuộn tròn lao vào rồi quật chùy đuôi.',
     st: { hp: [680, 116], mp: [320, 42], ad: [62, 3.5], ar: [38, 5], mr: [33, 2.1], as: [.6, .02], ms: 6.6, range: 1.9 },
     order: [0, 1, 2], paths: { 'Giáp gai': ['shell0', 'boots', 'thorn', 'iron3', 'giant', 'omen', 'bark', 'bastion'], 'Rực lửa': ['shell0', 'boots', 'sunhide', 'mercury3', 'thorn', 'bark', 'giant', 'abyss'], 'Hộ vệ': ['shell0', 'boots', 'glacier', 'mercury3', 'warhorn', 'bark', 'omen', 'giant'] },
-    p: { name: 'Giáp Cổ Đại', ic: 'shell', text: 'Sau 7 giây không bị đánh, nhận lớp giáp bằng 9% máu tối đa.' },
+    p: { name: 'Giáp Cổ Đại', ic: 'shell', text: 'Sau 7 giây không bị đánh, nhận lớp giáp bằng 7% máu tối đa.' },
     k: [
       { name: 'Chùy Đuôi', ic: 'tail', aim: 'line', range: 10.5, w: 1.9, cd: [12, 11, 10, 9, 8], mp: 55, ct: .32, act: 'tail', ai: 'cc', n: { a: n([70, 110, 150, 190, 230], { ap: .6, hp: .03 }) }, text: 'Nện đuôi xuống đất, vết nứt chạy thẳng tới trước gây {a} sát thương phép và hất tung 0,75 giây.',
         run(s, u, r, t) { s.fx('line', u.el, u.x + sin(t.yaw) * 1.4, u.z + cos(t.yaw) * 1.4, t.yaw, 10.5, 1.5, .34, 'quake', 1); s.shoot(u, { yaw: t.yaw, speed: 32, range: 10.5, w: 1.9, pierce: 1, heavy: 1, hidden: 1, hit: (e) => { s.hit(u, e, s.val(u, this.n.a, r), 'm'); s.add(e, { k: 'air', t: .75, src: u.id }); } }); } },
-      { name: 'Co Giáp', ic: 'shield', aim: 'self', r: 5, cd: [15, 14, 13, 12, 11], mp: 50, act: 'hurt', ai: 'guard', n: { a: n([60, 95, 130, 165, 200], { ap: .4, hp: .05 }), d: n([30, 34, 38, 42, 46]) }, text: 'Co vào mai 2,5 giây: giảm {d}% sát thương nhận vào và trả lại 25% sát thương của mỗi đòn đánh. Sau đó bung ra gây {a} sát thương phép quanh thân.',
+      { name: 'Co Giáp', ic: 'shield', aim: 'self', r: 5, cd: [15, 14, 13, 12, 11], mp: 50, act: 'hurt', ai: 'guard', n: { a: n([60, 95, 130, 165, 200], { ap: .4, hp: .05 }), d: n([26, 30, 34, 38, 42]) }, text: 'Co vào mai 2,5 giây: giảm {d}% sát thương nhận vào và trả lại 25% sát thương của mỗi đòn đánh. Sau đó bung ra gây {a} sát thương phép quanh thân.',
         run(s, u, r) { s.add(u, { k: 'dr', v: this.n.d.v[r - 1] / 100, t: 2.5, tag: 'roll' }); s.fx('orbit', u.id, u.el, 6, 2.5, 2.7, 'plate'); s.later(2.5, () => { if (u.dead) return; s.fx('area', u.el, u.x, u.z, 5, 'slam', u.id, 0); s.around(u, u.x, u.z, 5, (e) => s.hit(u, e, s.val(u, this.n.a, r), 'm')); }); } },
       { name: 'Lăn Tròn', ic: 'rock', aim: 'self', r: 3.6, cd: [16, 15, 14, 13, 12], mp: 60, act: 'headbutt', ai: 'gap', n: { a: n([70, 110, 150, 190, 230], { ap: .5, hp: .02 }) }, text: 'Cuộn lại và lăn trong 4 giây, càng lăn càng nhanh, tối đa thêm 85%. Húc trúng kẻ địch đầu tiên thì nổ tung: {a} sát thương phép, đẩy lùi 3 mét và làm chậm 45% trong 1,5 giây.',
         bot: (s, u, e, c) => (((c.fight && e?.kind === 'champ' && s.d(u, e) > 4 && s.d(u, e) < 15) || (c.flee && c.foes.length)) ? u : null),
@@ -19,7 +19,7 @@ export default {
         run(s, u, r) { for (const k of [0, 1, 2]) s.later(k * .75, () => { if (u.dead) return; if (k) s.say(u, 'cast', u.id, 0, 'slam', .3); s.fx('area', u.el, u.x, u.z, 7.5, k === 2 ? 'crater' : 'slam', u.id, 0); s.around(u, u.x, u.z, 7.5, (e) => { s.hit(u, e, s.val(u, this.n.a, r), 'm', k ? { quiet: 1 } : {}); s.add(e, k === 2 ? { k: 'air', t: 1, src: u.id } : { k: 'slow', v: .4, t: 1, src: u.id, tag: 'crack' }); }); }); } },
     ],
     tick(s, u, dt) {
-      if (s.t - u.hurtAt > 7 && !s.tagged(u, 'old9')) { s.add(u, { k: 'shield', v: u.S.mx * .09, t: 1e9, tag: 'old9' }); }
+      if (s.t - u.hurtAt > 7 && !s.tagged(u, 'old9')) { s.add(u, { k: 'shield', v: u.S.mx * .07, t: 1e9, tag: 'old9' }); }
       const b = s.tagged(u, 'boulder'); if (!b) return; b.go = min(1, (b.go || 0) + dt / 2.2); s.add(u, { k: 'haste', v: .2 + b.go * .65, t: .2, tag: 'boulder2' }); const e = s.foes(u, u.x, u.z, u.r + .5).filter((q) => q.kind !== 'minion' || b.go > .5)[0]; if (!e) return; u.fx.splice(u.fx.indexOf(b), 1); s.fx('area', u.el, u.x, u.z, 3.6, 'slam', u.id, 0); s.around(u, u.x, u.z, 3.6, (q) => { s.hit(u, q, b.dmg, 'm'); s.add(q, { k: 'slow', v: .45, t: 1.5, src: u.id }); s.push(u, q, atan2(q.x - u.x, q.z - u.z), 3); });
     },
     hurt(s, u, by, v, ty, o) { if (o.basic && by.kind === 'champ' && s.tagged(u, 'roll')) s.hit(u, by, v * .25, 'm', { quiet: 1, gear: 1 }); },
@@ -46,7 +46,7 @@ export default {
   stego: {
     name: 'Nham Lân', species: 'Stegosaurus', role: 'tank', el: EL.magma, len: 5.8, r: 1.5, hard: 2, dmg: 'm', wu: .29, gauge: 'Nhiệt',
     about: 'Lưng là lò nung. Càng bị đánh càng nóng, càng nóng càng nguy hiểm.',
-    st: { hp: [690, 117], mp: [310, 40], ad: [63, 3.5], ar: [34, 4.7], mr: [33, 2], as: [.58, .02], ms: 6.55, range: 2 },
+    st: { hp: [660, 113], mp: [310, 40], ad: [61, 3.3], ar: [33, 4.5], mr: [33, 2], as: [.58, .02], ms: 6.55, range: 2 },
     order: [0, 2, 1], paths: { 'Lò nung': ['shell0', 'boots', 'sunhide', 'iron3', 'giant', 'bark', 'thorn', 'mask'], 'Vững chãi': ['shell0', 'boots', 'bastion', 'mercury3', 'sunhide', 'omen', 'bark', 'giant'], 'Phép lửa': ['shell0', 'boots', 'mask', 'wise3', 'sunhide', 'abyss', 'soulring', 'bastion'] },
     p: { name: 'Tấm Lưng Nung', ic: 'flame', text: 'Chịu đòn để tích Nhiệt, tối đa 100. Nhiệt cho tới 35 giáp và nguội dần khi ngưng đánh nhau. Quạt Đuôi Lửa dùng Nhiệt để mạnh hơn.' },
     k: [
@@ -66,16 +66,16 @@ export default {
   brachio: {
     name: 'Sơn Vương', species: 'Brachiosaurus', role: 'tank', el: EL.jade, len: 7.8, r: 1.7, hard: 1, dmg: 'm', wu: .32,
     about: 'Ngọn núi biết đi. Đứng cạnh nó là an toàn.',
-    st: { hp: [740, 126], mp: [330, 42], ad: [66, 3.6], ar: [33, 4.5], mr: [32, 2], as: [.54, .018], ms: 6.4, range: 3.1 },
+    st: { hp: [770, 133], mp: [330, 42], ad: [68, 3.7], ar: [36, 4.8], mr: [33, 2.1], as: [.57, .02], ms: 6.6, range: 3.2 },
     order: [0, 1, 2], paths: { 'Núi máu': ['shell0', 'boots', 'giant', 'mercury3', 'bark', 'thorn', 'aegis', 'omen'], 'Che chở': ['shell0', 'boots', 'warhorn', 'iron3', 'giant', 'bastion', 'bark', 'glacier'], 'Dậm đất': ['shell0', 'boots', 'hammer', 'iron3', 'giant', 'sunhide', 'bark', 'thorn'] },
     p: { name: 'Bước Chân Khổng Lồ', ic: 'foot', text: 'Tầm đánh cận chiến dài hơn mọi con khác. Mỗi đòn đánh thứ ba dậm nền, gây 3% máu tối đa của Sơn Vương thành sát thương phép quanh mục tiêu và làm chậm 25% trong 1 giây.' },
     k: [
-      { name: 'Quét Cổ', ic: 'crescent', aim: 'cone', range: 6.6, arc: 2.6, cd: [10, 9.5, 9, 8.5, 8], mp: 50, ct: .32, act: 'swipe', ai: 'dmg', n: { a: n([65, 100, 135, 170, 205], { ap: .5, hp: .02 }) }, text: 'Vung cổ dài quét ngang, gây {a} sát thương phép và gạt mọi kẻ địch trước mặt sang một bên 3,5 mét.',
+      { name: 'Quét Cổ', ic: 'crescent', aim: 'cone', range: 6.6, arc: 2.6, cd: [10, 9.5, 9, 8.5, 8], mp: 50, ct: .32, act: 'swipe', ai: 'dmg', n: { a: n([70, 110, 150, 190, 230], { ap: .5, hp: .03 }) }, text: 'Vung cổ dài quét ngang, gây {a} sát thương phép và gạt mọi kẻ địch trước mặt sang một bên 3,5 mét.',
         run(s, u, r, t) { s.fx('cone', u.id, u.el, 6.8, 2.6, .36, 'slash', 0); s.fx('cone', u.id, u.el, 6.8, 2.6, .4, 'gust', 0); s.fan(u, t.yaw, 6.8, 2.6, (e) => { s.hit(u, e, s.val(u, this.n.a, r), 'm'); s.push(u, e, t.yaw + 1.45, 3.5); s.add(e, { k: 'slow', v: .3, t: 1.2, src: u.id }); }); } },
-      { name: 'Bóng Núi', ic: 'shield', aim: 'self', r: 9, ally: 1, cd: [18, 17, 16, 15, 14], mp: 60, act: 'roar', ai: 'shield', n: { a: n([80, 125, 170, 215, 260], { ap: .4, hp: .05 }), d: n([20, 24, 28, 32, 36]) }, text: 'Nhận lớp giáp {a} trong 4 giây. Đồng minh quanh 9 mét được che: {d}% sát thương họ nhận chuyển sang Sơn Vương.',
+      { name: 'Bóng Núi', ic: 'shield', aim: 'self', r: 9, ally: 1, cd: [18, 17, 16, 15, 14], mp: 60, act: 'roar', ai: 'shield', n: { a: n([90, 140, 190, 240, 290], { ap: .4, hp: .07 }), d: n([20, 24, 28, 32, 36]) }, text: 'Nhận lớp giáp {a} trong 4 giây. Đồng minh quanh 9 mét được che: {d}% sát thương họ nhận chuyển sang Sơn Vương.',
         run(s, u, r) { s.fx('area', u.el, u.x, u.z, 9, 'ring', u.id, 0); s.zone(u, { x: u.x, z: u.z, fid: u.id, r: 4, dur: 4, every: 99, vis: 'dome' }); s.shield(u, u, s.val(u, this.n.a, r), 4, 'mount'); s.pals(u, u.x, u.z, 9, (e) => { if (e !== u) { s.add(e, { k: 'share', to: u.id, v: this.n.d.v[r - 1] / 100, t: 4, tag: 'share' }); e.helpBy.set(u.id, s.t); s.fx('area', u.el, e.x, e.z, 1.8, 'pillar', e.id, 0); } }); } },
-      { name: 'Nhấc Bổng', ic: 'hook', aim: 'unit', champ: 1, range: 3.2, cd: [15, 14, 13, 12, 11], mp: 55, act: 'bite', ai: 'cc', n: { a: n([70, 110, 150, 190, 230], { ap: .6 }) }, text: 'Ngoạm một tướng, quăng qua đầu ra sau lưng mình 5 mét, gây {a} sát thương phép và choáng 0,6 giây khi rơi xuống.',
-        run(s, u, r, t) { const e = s.get(t.id), d = u.r + e.r + 5, x = u.x - sin(t.yaw) * d, z = u.z - cos(t.yaw) * d, p = s.W.nearest(x, z); s.fx('hook', u.id, e.id, u.el); s.force(u, e, p.x, p.z, 20); s.hit(u, e, s.val(u, this.n.a, r), 'm'); s.later(.45, () => { if (e.dead) return; s.add(e, { k: 'stun', t: .6, src: u.id }); s.fx('area', u.el, e.x, e.z, 2.4, 'slam', u.id, 0); }); } },
+      { name: 'Nhấc Bổng', ic: 'hook', aim: 'unit', champ: 1, range: 4.2, cd: [14, 13, 12, 11, 10], mp: 55, act: 'bite', ai: 'cc', n: { a: n([70, 110, 150, 190, 230], { ap: .6 }) }, text: 'Ngoạm một tướng, quăng qua đầu ra sau lưng mình 5 mét, gây {a} sát thương phép và choáng 0,8 giây khi rơi xuống.',
+        run(s, u, r, t) { const e = s.get(t.id), d = u.r + e.r + 5, x = u.x - sin(t.yaw) * d, z = u.z - cos(t.yaw) * d, p = s.W.nearest(x, z); s.fx('hook', u.id, e.id, u.el); s.force(u, e, p.x, p.z, 20); s.hit(u, e, s.val(u, this.n.a, r), 'm'); s.later(.45, () => { if (e.dead) return; s.add(e, { k: 'stun', t: .8, src: u.id }); s.fx('area', u.el, e.x, e.z, 2.4, 'slam', u.id, 0); }); } },
       { name: 'Núi Sập', ic: 'rock', aim: 'point', range: 12, r: 5.5, cd: [130, 110, 90], mp: 100, ct: .55, act: 'slam', ai: 'team', n: { a: n([160, 260, 360], { ap: .7, hp: .05 }) }, text: 'Chồm lên rồi đổ cả thân xuống chỗ trỏ: {a} sát thương phép, choáng 1,3 giây mọi kẻ địch trong 5,5 mét. Không bị khống chế trong lúc bay.',
         run(s, u, r, t) { s.add(u, { k: 'bold', t: 1.2, tag: 'bold' }); s.fx('tell', t.x, t.z, 5.5, hypot(t.x - u.x, t.z - u.z) / 17); s.dash(u, { x: t.x, z: t.z, speed: 17, over: 1, end: () => { s.fx('area', u.el, u.x, u.z, 5.5, 'crater', u.id, 0); s.around(u, u.x, u.z, 5.5, (e) => { s.hit(u, e, s.val(u, this.n.a, r), 'm'); s.add(e, { k: 'stun', t: 1.3, src: u.id }); }); } }); } },
     ],

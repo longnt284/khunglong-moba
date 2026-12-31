@@ -53,9 +53,9 @@ export class Sim {
     if (u.stale !== false) this.refit(u);
     let ms = 0, slow = 0, asp = 0, hpx = 0, adx = 0, vamp = 0, ap = 0, ar = 0, mr = 0, rng = 0, cr = 0, ten = 1 - (it.ten || 0), sund = 0;
     for (const f of u.fx) switch (f.k) { case 'haste': ms += f.v; break; case 'slow': slow = max(slow, f.v); break; case 'asp': asp += f.v; break; case 'hpmax': hpx += f.v; break; case 'ad': adx += f.v; break; case 'vamp': vamp += f.v; break; case 'ap': ap += f.v; break; case 'ar': ar += f.v; break; case 'mr': mr += f.v; break; case 'rng': rng += f.v; break; case 'crit': cr += f.v; break; case 'ten': ten *= 1 - f.v; break; case 'sund': sund += f.n * f.v; }
-    const G = this.has(u, 'giga'), dk = 1 + this.drakes[u.team] * .05, fr = this.has(u, 'frost'), em = this.has(u, 'ember'); if (this.own(u, 'wind3')) slow *= .7;
+    const G = this.has(u, 'giga'), dk = 1 + this.drakes[u.team] * .05, dr = this.drakes[u.team] * 4, fr = this.has(u, 'frost'), em = this.has(u, 'ember'); if (this.own(u, 'wind3')) slow *= .7;
     const base = b.ad[0] + b.ad[1] * l; S.bad = ((it.ad || 0) + adx + (G ? 30 : 0)) * dk; S.ad = base * dk + S.bad; S.ap = ((it.ap || 0) + ap + (G ? 45 : 0)) * dk * (1 + (it.amp || 0));
-    S.mx = b.hp[0] + b.hp[1] * l + (it.hp || 0) + hpx; S.mm = b.mp[0] + b.mp[1] * l; S.ar = b.ar[0] + b.ar[1] * l + (it.ar || 0) + ar; S.mr = b.mr[0] + b.mr[1] * l + (it.mr || 0) + mr;
+    S.mx = b.hp[0] + b.hp[1] * l + (it.hp || 0) + hpx; S.mm = b.mp[0] + b.mp[1] * l; S.ar = b.ar[0] + b.ar[1] * l + (it.ar || 0) + ar + dr; S.mr = b.mr[0] + b.mr[1] * l + (it.mr || 0) + mr + dr;
     S.asx = b.as[1] * l + (it.as || 0) + asp; S.as = max(.2, min(2.5, b.as[0] * (1 + S.asx))); S.ms = (b.ms + (it.ms || 0)) * (1 + min(.8, ms)) * (1 - slow); S.range = b.range + c.r + rng; S.crit = (it.crit || 0) + cr; S.critd = 1.8 + (it.critd || 0); S.vamp = (it.vamp || 0) + vamp; S.omni = 0; S.haste = (it.haste || 0) + (fr ? 10 : 0); S.pen = it.pen || 0; S.leth = it.leth || 0; S.mpen = it.mpen || 0; S.mleth = it.mleth || 0; S.healp = it.healp || 0; S.ten = 1 - ten;
     S.hpr = (1.5 + l * .12 + (it.regen || 0) / 5 + (em ? 2 + S.mx * .002 : 0)); S.mpr = (1.7 + l * .12 + (it.mreg || 0) / 5 + (fr ? 2.5 : 0)); for (const f of u.hk.stat) f(this, u, S); c.stat?.(this, u, S); S.crit = min(1, S.crit); if (sund) S.ar *= 1 - min(.6, sund);
     if (old && S.mx > old && u.hp > 0 && !hpx) u.hp += S.mx - old; if (u.hp > S.mx) u.hp = S.mx; if (u.mp > S.mm) u.mp = S.mm;
@@ -241,7 +241,7 @@ export class Sim {
   }
   sell(u, i) { const id = u.items[i]; if (!id || !(u.dead || this.home(u))) return; u.items.splice(i, 1); u.gold += round(ITEMS[id].cost * .7); u.stale = true; this.stat(u); }
   pot(u) { if (u.dead || u.pots < 1 || u.fx.some((f) => f.k === 'pot') || u.hp >= u.S.mx) return; u.pots--; this.add(u, { k: 'pot', t: 10 }); this.say(u, 'eat', u.id); }
-  recall(u) { if (u.dead || u.rec > 0 || this.stuck(u) || u.mv) return; u.ord = null; u.path = null; u.wind = null; u.rec = RECALL; this.say(u, 'recall', u.id); }
+  recall(u) { if (u.dead || u.rec > 0 || this.stuck(u) || u.mv) return; u.ord = null; u.path = null; u.wind = null; u.rec = this.has(u, 'giga') ? RECALL * .55 : RECALL; this.say(u, 'recall', u.id); }
   /** cannot move or strike */
   held(u) { for (const f of u.fx) if (f.k === 'stun' || f.k === 'air' || f.k === 'fear' || f.k === 'amber') return true; return false; }
   /** cannot use skills */
@@ -282,7 +282,7 @@ export class Sim {
     if (c.shot) { this.shoot(u, { tgt: e, speed: c.sv || 32, vis: c.shot, size: crit ? c.shotSize * 1.5 : c.shotSize, hit: f }); c.fired?.(this, u, e); for (const q of u.hk.fired) q(this, u, e); } else { f(e); this.say(u, 'claw', u.id, e.id, crit ? 1 : 0); }
   }
   effects(u, dt) {
-    for (let i = u.fx.length; i--;) { const f = u.fx[i]; if (!f) continue; f.t -= dt; if (f.k === 'dot' || f.k === 'venom') { f.acc += dt; if (f.acc >= .5) { f.acc -= .5; const s = this.get(f.src); if (s) this.hit(s, u, f.k === 'dot' ? f.dps * .5 : f.n * (2 + s.lv * .55 + s.S.bad * .05) * .5, f.k === 'dot' ? f.ty : 'm', f.self ? { quiet: 1, gear: 1, self: 1 } : { quiet: 1 }); if (u.dead) return; } } else if (f.k === 'pot') u.hp = min(u.S.mx, u.hp + 15 * dt); else if (f.k === 'sap') { const m = min(f.left, (f.left / max(.05, f.t + dt)) * dt), a = min(m, u.S.mx - u.hp), q = this.get(f.src); f.left -= m; u.hp += a; if (q) q.healed += a; } if (f.t <= 0 && u.fx[i] === f) { u.fx.splice(i, 1); if (f.k === 'shield') f.end?.(); if (u.dead) return; } }
+    for (let i = u.fx.length; i--;) { const f = u.fx[i]; if (!f) continue; f.t -= dt; if (f.k === 'dot' || f.k === 'venom') { f.acc += dt; if (f.acc >= .5) { f.acc -= .5; const s = this.get(f.src); if (s) this.hit(s, u, f.k === 'dot' ? f.dps * .5 : f.n * (2 + s.lv * .55 + s.S.bad * .04) * .5, f.k === 'dot' ? f.ty : 'm', f.self ? { quiet: 1, gear: 1, self: 1 } : { quiet: 1 }); if (u.dead) return; } } else if (f.k === 'pot') u.hp = min(u.S.mx, u.hp + 15 * dt); else if (f.k === 'sap') { const m = min(f.left, (f.left / max(.05, f.t + dt)) * dt), a = min(m, u.S.mx - u.hp), q = this.get(f.src); f.left -= m; u.hp += a; if (q) q.healed += a; } if (f.t <= 0 && u.fx[i] === f) { u.fx.splice(i, 1); if (f.k === 'shield') f.end?.(); if (u.dead) return; } }
   }
   /** shared by everybody with legs: forced moves, wind-ups, being held. False while busy */
   body(u, dt) {

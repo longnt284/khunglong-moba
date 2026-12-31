@@ -30,6 +30,7 @@ const WALLS = [
   [4.4, [20, 14.6], [31, 15.4], [40, 14.4]], [4.2, [55, 14.4], [70, 15.2]], // along the middle lane
   [4.6, [14.6, 22], [16.5, 33], [15.6, 39]], // along the river
   [4, [17.5, 57], [20.5, 66], [18, 76], [15, 87], [13.4, 95]], // round the boss basin up to the side lane
+  [2.8, [9.6, 52], [16.500, 54.500]], [2.8, [8.800, 84.500], [14, 87]], // the two gates of a pit: one to the river, one to the side lane
   [4.2, [24, 78], [34, 68.5], [44, 57]], [4.2, [55, 46], [68, 32.5]], // along the side lane
   [3.6, [31, 30], [37, 38.5]], [3.4, [33, 50], [40, 46]], [3.3, [52, 30.5], [58, 27]], // islands inside the jungle
   [2.6, ...arc(RING, .28, .56)], [2.6, ...arc(RING, .86, 1.16)], // ring round the base, open at the three lanes and the two jungle gates
@@ -51,7 +52,11 @@ export function rawWall(x, z) {
   return d + (fbm(x / 7, z / 7, 21, 3) - .5) * 1.9;
 }
 /** 1 in the middle of the river, 0 on dry land */
-export const river = (x, z) => { const q = L(x, z), A = abs(q.a), B = abs(q.b), w = min(A - 7.4, hypot(A, B - 65) - 13.5) + (fbm(x / 9, z / 9, 33, 2) - .5) * 2.4; return B > 112 ? sstep(.5, -2.2, w) * sstep(121, 112, B) : sstep(.5, -2.2, w); };
+export const river = (x, z) => { const q = L(x, z), A = abs(q.a), B = abs(q.b), w = min(A - 7.4, hypot(A - 10.5, B - 30.5) - 4.6) + (fbm(x / 9, z / 9, 33, 2) - .5) * 2.4; return sstep(.5, -2.2, w) * max(sstep(51, 47, B), sstep(89, 94, B) * sstep(121, 112, B)); };
+/** the two pits lie on the river line: the dragon sleeps in the lower right one, the baron in the upper left one */
+export const PIT = 66;
+/** 1 inside a pit, 0 outside; which < 0 is the dragon's, > 0 the baron's */
+export const pit = (x, z, which) => { const q = L(x, z); return q.b * which < 0 ? 0 : sstep(16.500, 11, hypot(q.a, abs(q.b) - PIT * 1.03) * .92); };
 /** how much of a trodden lane this spot is */
 export const laneness = (x, z) => { const q = L(x, z), A = abs(q.a), B = abs(q.b), n = (fbm(x / 6, z / 6, 51, 2) - .5) * 3; const mid = B, side = abs(max(abs(x), abs(z)) - 84), base = hypot(A - BASE, B) - 27; return max(sstep(6.6, 3.6, min(mid, side) + n), sstep(3, -3, base + n)); };
 
@@ -107,8 +112,8 @@ export class World {
 }
 /** walls become cliffs with trees on top, the river is a shallow ford, the rest is nearly flat */
 function ground(x, z, d) {
-  const n = fbm(x / 13, z / 13, 5, 3) - .5, rv = river(x, z); let h = 1 + n * .5; h = lerp(h, -.42 + n * .3, rv);
-  const up = sstep(.25, -1.7, d), out = max(0, max(abs(x), abs(z)) - EDGE); h += up * (2.5 + (fbm(x / 10, z / 10, 61, 3)) * 1.7 + sstep(0, 26, out) * 5 + min(2, max(0, -d) * .22)); return h;
+  const n = fbm(x / 13, z / 13, 5, 3) - .5, rv = river(x, z); let h = 1 + n * .5; h = lerp(h, -.42 + n * .3, rv); const q = L(x, z), pd = hypot(q.a, abs(q.b) - PIT); h += sstep(17, 9, pd) * .22;
+  const up = sstep(.25, -1.7, d), out = max(0, max(abs(x), abs(z)) - EDGE); h += up * (2.5 + (fbm(x / 10, z / 10, 61, 3)) * 1.7 + sstep(0, 26, out) * 5 + min(2, max(0, -d) * .22) + sstep(25, 15, pd) * 1.5); return h;
 }
 function brush(x, z) { const q = L(x, z), A = abs(q.a), B = abs(q.b); for (let i = 0; i < BRUSH.length; i++) if (poly(A, B, BRUSH[i]) < 0) return 1 + i * 4 + (q.a > 0 ? 0 : 1) + (q.b > 0 ? 0 : 2); return 0; }
 
@@ -135,7 +140,9 @@ for (const [kind, lane, tier, p] of HOME) { const both = lane === 0 ? [[0, p], [
 const CAMP = [['buff', 29.500, 61.500], ['pack', 47.500, 38], ['brute', 27.500, 24]];
 export const CAMPS = [];
 for (const [ty, a, b] of CAMP) for (const s of [1, -1]) for (const u of [1, -1]) CAMPS.push({ ty: ty === 'buff' ? (s * u > 0 ? 'frost' : 'ember') : ty, team: s > 0 ? 0 : 1, ...W(a * s, b * u) });
-export const BOSS = { drake: W(0, -65), giga: W(0, 65) };
+export const BOSS = { drake: W(0, -PIT), giga: W(0, PIT) };
+/** where water comes down the cliffs into the river: place and the way it falls */
+export const FALLS = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([s, u]) => ({ ...W(13.200 * s, 30.500 * u), dx: -s * S2, dz: s * S2 }));
 CAMPS.push({ ty: 'giga', team: 2, ...BOSS.giga }, { ty: 'drake', team: 2, ...BOSS.drake });
 export const EGG = [W(112, 0), W(-112, 0)];
 /** distance along a lane, 0 at the team's own base */

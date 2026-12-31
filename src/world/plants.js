@@ -1,6 +1,6 @@
 // Mesozoic flora: conifers, tree ferns, cycads, ginkgos, horsetails. There was no grass yet.
 import * as THREE from 'three'; import { CLEAR } from './clear.js';
-import { TREE, HALF, hash, rng, laneness, biome } from './terrain.js';
+import { TREE, HALF, hash, rng, laneness, biome, FALLS } from './terrain.js';
 import { wind, fogU, FOG_PARS } from './land.js'; import { floraMaterial, GLOWS, cover } from './flora.js'; import { GLOW_PARS, glowU } from '../fx/glow.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), { sin, cos, PI, min, max, floor } = Math;
 
@@ -64,7 +64,7 @@ class Bed {
 /** small plants on the open ground: thin on the lanes, thick at the foot of the cliffs */
 function undergrowth(T) {
   const o = { fern: [], broad: [], bloom: [], reed: [] }, st = 1.18; for (let j = -80; j < 80; j++) for (let i = -80; i < 80; i++) {
-    const x = (i + hash(i, j, 12)) * st, z = (j + hash(i, j, 13)) * st; if (Math.abs(x) > 93 || Math.abs(z) > 93) continue; const d = T.wall(x, z); if (d < -3 || T.brush(x, z)) continue; const y = T.height(x, z), s = hash(i, j, 14), h = hash(i, j, 11), rot = h * 60, wet = T.wet(x, z);
+    const x = (i + hash(i, j, 12)) * st, z = (j + hash(i, j, 13)) * st; if (Math.abs(x) > 93 || Math.abs(z) > 93) continue; const d = T.wall(x, z); if (d < -3 || T.brush(x, z) || FALLS.some((f) => Math.hypot(x - f.x, z - f.z) < 3.6)) continue; const y = T.height(x, z), s = hash(i, j, 14), h = hash(i, j, 11), rot = h * 60, wet = T.wet(x, z);
     if (wet) { if (d < 2.2 && h < .5) o.reed.push({ x, y: y - .05, z, s: .6 + s * .5, rot }); continue; } const b = biome(x, z), near = d < 1.6 ? 1 : d < 4 ? .55 : .26; if (h > near * b.forest * .8) continue; const q = hash(i, j, 15), k = .5 + s * .55; (q < .5 ? o.fern : q < .74 ? o.broad : o.bloom).push({ x, y, z, s: k * (d < 1.6 ? 1.25 : .9), rot });
   } return o;
 }

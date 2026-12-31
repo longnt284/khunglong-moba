@@ -5,9 +5,9 @@ export default {
   dilo: {
     name: 'Độc Mào', species: 'Dilophosaurus', role: 'marksman', el: EL.poison, len: 4.8, r: 1.1, hard: 2, dmg: 'p', shot: 'glob', shotSize: .34, sv: 28, wu: .2,
     about: 'Bắn nọc từ xa. Độc ngấm dần rồi lây sang cả đám.',
-    st: { hp: [570, 96], mp: [310, 38], ad: [59, 3.3], ar: [24, 4], mr: [30, 1.3], as: [.7, .032], ms: 6.6, range: 11 },
+    st: { hp: [570, 96], mp: [310, 38], ad: [58, 3.1], ar: [24, 4], mr: [30, 1.3], as: [.7, .032], ms: 6.6, range: 11 },
     order: [0, 1, 2], paths: { 'Trúng đòn': ['fang0', 'boots', 'kingfang', 'swift3', 'rage', 'storm3', 'split', 'maw'], 'Chí mạng': ['fang0', 'boots', 'split', 'swift3', 'crush', 'gale', 'pierce', 'bloodfang'], 'Độc phép': ['ring0', 'boots', 'witchclaw', 'witch3', 'mask', 'storm3', 'rage', 'void'] },
-    p: { name: 'Nọc Ngấm', ic: 'drop', text: 'Đòn đánh và Phun Nọc tiêm nọc, chồng 5 lần. Mỗi tầng gây 2 cộng 0,55 mỗi cấp cộng 5% sát thương thêm mỗi giây, kéo dài 4 giây.' },
+    p: { name: 'Nọc Ngấm', ic: 'drop', text: 'Đòn đánh và Phun Nọc tiêm nọc, chồng 5 lần. Mỗi tầng gây 2 cộng 0,55 mỗi cấp cộng 4% sát thương thêm mỗi giây, kéo dài 4 giây.' },
     k: [
       { name: 'Phun Nọc', ic: 'spit', aim: 'line', range: 17, w: .95, cd: [6.5, 6, 5.5, 5, 4.5], mp: 32, ct: .2, act: 'spit', ai: 'dmg', n: { a: n([35, 60, 85, 110, 135], { ad: 1.05, ap: .3 }) }, text: 'Phun tia nọc xa, trúng con đầu tiên gây {a} sát thương, tiêm hai tầng nọc. Trúng đích thì chiêu hồi nhanh 1,5 giây.',
         run(s, u, r, t) { s.shoot(u, { yaw: t.yaw, speed: 32, range: 17, w: .95, vis: 'glob', size: .55, hit: (e) => { s.hit(u, e, s.val(u, this.n.a, r), 'p'); s.venom(u, e, 2); u.cd[0] = max(0, u.cd[0] - 1.5); } }); } },
@@ -23,7 +23,7 @@ export default {
   kentro: {
     name: 'Thiết Gai', species: 'Kentrosaurus', role: 'marksman', el: EL.metal, len: 4.7, r: 1.2, hard: 1, dmg: 'p', shot: 'spike', shotSize: .42, sv: 34, wu: .21,
     about: 'Bắn gai thép ghim vào con mồi rồi rút ra một lượt.',
-    st: { hp: [580, 98], mp: [300, 36], ad: [63, 3.6], ar: [28, 4.2], mr: [30, 1.3], as: [.66, .03], ms: 6.5, range: 11.4 },
+    st: { hp: [575, 97], mp: [300, 36], ad: [62, 3.4], ar: [28, 4.2], mr: [30, 1.3], as: [.66, .03], ms: 6.5, range: 11.4 },
     order: [0, 2, 1], paths: { 'Chí mạng': ['fang0', 'boots', 'scythe', 'swift3', 'crush', 'gale', 'pierce', 'bloodfang'], 'Bắn lan': ['fang0', 'boots', 'split', 'swift3', 'crush', 'thunder', 'bloodfang', 'maw'], 'Sát lực': ['fang0', 'boots', 'phantom', 'wise3', 'pierce', 'debt', 'crush', 'night'] },
     p: { name: 'Gai Ghim', ic: 'spike', text: 'Mỗi đòn đánh ghim một chiếc gai vào mục tiêu, tối đa 6, giữ 6 giây. Đòn thứ tư chắc chắn chí mạng.' },
     k: [
@@ -44,7 +44,7 @@ export default {
   galli: {
     name: 'Phi Sa', species: 'Gallimimus', role: 'marksman', el: EL.sand, len: 4.6, r: 1, hard: 2, dmg: 'p', shot: 'slug', shotSize: .26, sv: 38, wu: .18,
     about: 'Tay súng chạy bộ. Đứng yên là phí.',
-    st: { hp: [565, 95], mp: [300, 36], ad: [58, 3.2], ar: [25, 4], mr: [30, 1.3], as: [.74, .03], ms: 7.1, range: 9.4 },
+    st: { hp: [595, 100], mp: [300, 36], ad: [62, 3.6], ar: [27, 4.2], mr: [30, 1.3], as: [.74, .03], ms: 7.1, range: 9.4 },
     order: [0, 2, 1], paths: { 'Chí mạng': ['fang0', 'boots', 'hawk', 'swift3', 'crush', 'gale', 'thunder', 'bloodfang'], 'Cướp máu': ['fang0', 'boots', 'kingfang', 'swift3', 'rage', 'split', 'bloodfang', 'maw'], 'Sát lực': ['fang0', 'boots', 'phantom', 'swift3', 'debt', 'crush', 'pierce', 'night'] },
     p: { name: 'Chân Gió Cát', ic: 'foot', text: 'Chạy đủ 7 mét thì phát bắn kế tiếp thành hai viên, viên thứ hai gây 55% sát thương và chạy nhanh thêm 12% trong 1 giây.' },
     k: [
@@ -64,7 +64,7 @@ export default {
   amarga: {
     name: 'Tinh Tiễn', species: 'Amargasaurus', role: 'marksman', el: EL.star, len: 5.6, r: 1.3, hard: 3, dmg: 'p', shot: 'comet', shotSize: .5, sv: 36, wu: .19,
     about: 'Pháo đài sao băng. Bắn chậm, phát nào ra phát đó.',
-    st: { hp: [590, 99], mp: [330, 40], ad: [70, 4.6], ar: [27, 4.2], mr: [30, 1.4], as: [.5, .012], ms: 6.4, range: 12.4 },
+    st: { hp: [610, 101], mp: [330, 40], ad: [74, 5], ar: [27, 4.2], mr: [30, 1.4], as: [.5, .012], ms: 6.4, range: 12.4 },
     order: [0, 1, 2], paths: { 'Pháo kích': ['fang0', 'boots', 'phantom', 'swift3', 'crush', 'pierce', 'debt', 'bloodfang'], 'Chí mạng': ['fang0', 'boots', 'hawk', 'wise3', 'crush', 'gale', 'pierce', 'bloodfang'], 'Hồi chiêu': ['fang0', 'boots', 'scythe', 'wise3', 'crush', 'trine', 'pierce', 'debt'] },
     p: { name: 'Nhịp Sao', ic: 'star', text: 'Tốc đánh cố định 0,5 đòn mỗi giây. Mỗi 1% tốc đánh nhận được đổi thành 0,5 sát thương. Đòn đánh nổ lan 40% sát thương quanh 2,5 mét, phát thứ tư gây thêm 12% máu đã mất của mục tiêu.' },
     k: [
