@@ -24,7 +24,7 @@ let WORLD; export const world = () => (WORLD ||= new World());
 export class Sim {
   /** slots: ten of { team, ch, name, pid (null for a bot), lane, lvl (skill of a bot 0..2) } */
   constructor(slots, seed = 1) {
-    this.W = world(); this.t = 0; this.n = 1; this.rnd = rng(seed); this.units = []; this.by = new Map(); this.champs = []; this.houses = []; this.shots = []; this.zones = []; this.todo = []; this.ev = []; this.over = -1; this.wave = 0; this.next = 12; this.drakes = [0, 0]; this.towers = [0, 0]; this.kills = [0, 0]; this.first = 0; this.look = 0; this.goal = [null, null];
+    this.W = world(); this.seed = seed | 0; this.t = 0; this.n = 1; this.rnd = rng(seed); this.units = []; this.by = new Map(); this.champs = []; this.houses = []; this.shots = []; this.zones = []; this.todo = []; this.ev = []; this.over = -1; this.wave = 0; this.next = 12; this.drakes = [0, 0]; this.towers = [0, 0]; this.kills = [0, 0]; this.first = 0; this.look = 0; this.goal = [null, null];
     for (const b of BUILDINGS) this.build(b);
     this.camps = CAMPS.map((c, i) => ({ ...c, i, at: WILD[c.ty].first, live: [] }));
     for (const s of slots) this.enlist(s);
@@ -282,7 +282,7 @@ export class Sim {
     if (c.shot) { this.shoot(u, { tgt: e, speed: c.sv || 32, vis: c.shot, size: crit ? c.shotSize * 1.5 : c.shotSize, hit: f }); c.fired?.(this, u, e); for (const q of u.hk.fired) q(this, u, e); } else { f(e); this.say(u, 'claw', u.id, e.id, crit ? 1 : 0); }
   }
   effects(u, dt) {
-    for (let i = u.fx.length; i--;) { const f = u.fx[i]; if (!f) continue; f.t -= dt; if (f.k === 'dot' || f.k === 'venom') { f.acc += dt; if (f.acc >= .5) { f.acc -= .5; const s = this.get(f.src); if (s) this.hit(s, u, f.k === 'dot' ? f.dps * .5 : f.n * (2 + s.lv * .55 + s.S.bad * .04) * .5, f.k === 'dot' ? f.ty : 'm', f.self ? { quiet: 1, gear: 1, self: 1 } : { quiet: 1 }); if (u.dead) return; } } else if (f.k === 'pot') u.hp = min(u.S.mx, u.hp + 15 * dt); else if (f.k === 'sap') { const m = min(f.left, (f.left / max(.05, f.t + dt)) * dt), a = min(m, u.S.mx - u.hp), q = this.get(f.src); f.left -= m; u.hp += a; if (q) q.healed += a; } if (f.t <= 0 && u.fx[i] === f) { u.fx.splice(i, 1); if (f.k === 'shield') f.end?.(); if (u.dead) return; } }
+    for (let i = u.fx.length; i--;) { const f = u.fx[i]; if (!f) continue; f.t -= dt; if (f.k === 'dot' || f.k === 'venom') { f.acc += dt; if (f.acc >= .5) { f.acc -= .5; const s = this.get(f.src); if (s) this.hit(s, u, f.k === 'dot' ? f.dps * .5 : f.n * (2 + s.lv * .45 + s.S.bad * .04) * .5, f.k === 'dot' ? f.ty : 'm', f.self ? { quiet: 1, gear: 1, self: 1 } : { quiet: 1 }); if (u.dead) return; } } else if (f.k === 'pot') u.hp = min(u.S.mx, u.hp + 15 * dt); else if (f.k === 'sap') { const m = min(f.left, (f.left / max(.05, f.t + dt)) * dt), a = min(m, u.S.mx - u.hp), q = this.get(f.src); f.left -= m; u.hp += a; if (q) q.healed += a; } if (f.t <= 0 && u.fx[i] === f) { u.fx.splice(i, 1); if (f.k === 'shield') f.end?.(); if (u.dead) return; } }
   }
   /** shared by everybody with legs: forced moves, wind-ups, being held. False while busy */
   body(u, dt) {

@@ -10,9 +10,9 @@ export default {
   raptor: {
     name: 'Dạ Trảo', species: 'Velociraptor', role: 'assassin', el: EL.dark, len: 4.3, r: 1.05, hard: 2, dmg: 'p', wu: .2,
     about: 'Bóng đêm có vuốt. Luôn tìm đường ra sau lưng con mồi.',
-    st: { hp: [610, 101], mp: [300, 40], ad: [63, 3.35], ar: [30, 4.3], mr: [32, 1.6], as: [.74, .03], ms: 7, range: 1.8 },
+    st: { hp: [625, 104], mp: [300, 40], ad: [64, 3.5], ar: [30, 4.3], mr: [32, 1.6], as: [.74, .03], ms: 7, range: 1.8 },
     order: [0, 2, 1], paths: { 'Sát lực': ['fang0', 'boots', 'night', 'iron3', 'phantom', 'pierce', 'debt', 'veil'], 'Dồn sát thương': ['fang0', 'boots', 'debt', 'wise3', 'crush', 'pierce', 'night', 'deathdance'], 'Bền bỉ': ['fang0', 'boots', 'cleave', 'mercury3', 'night', 'survivor', 'deathdance', 'pierce'] },
-    p: { name: 'Đâm Sau Lưng', ic: 'eye', text: 'Đòn đánh và Vồ Mồi từ sau lưng tướng địch mạnh thêm 22%. Hạ hoặc góp sức hạ tướng: Vồ Mồi hồi ngay, chạy nhanh thêm 30% trong 2,5 giây.' },
+    p: { name: 'Đâm Sau Lưng', ic: 'eye', text: 'Đòn đánh và Vồ Mồi từ sau lưng tướng địch mạnh thêm 26%. Hạ hoặc góp sức hạ tướng: Vồ Mồi hồi ngay, chạy nhanh thêm 30% trong 2,5 giây.' },
     k: [
       { name: 'Vồ Mồi', ic: 'claw', aim: 'unit', range: 7, cd: [9, 8, 7, 6, 5], mp: 35, act: 'leap', ai: 'gap', n: { a: n([65, 95, 125, 155, 185], { bad: 1.05 }) }, text: 'Vồ xuyên qua mục tiêu và đáp xuống ngay sau lưng nó, gây {a} sát thương.',
         run(s, u, r, t) { const e = s.get(t.id), d = e.r + u.r + .45, p = s.W.nearest(e.x + sin(t.yaw) * d, e.z + cos(t.yaw) * d); s.dash(u, { x: p.x, z: p.z, speed: 32, over: 1, trail: 1, end: () => { if (e.dead) return; u.yaw = Math.atan2(e.x - u.x, e.z - u.z); s.hit(u, e, s.val(u, this.n.a, r), 'p', { onhit: 1 }); s.fx('cone', u.id, u.el, 3.4, 1.5, .3, 'cross', 0); s.order(u, { t: 'atk', id: e.id }); } }); } },
@@ -23,13 +23,13 @@ export default {
       { name: 'Kết Liễu', ic: 'skull', aim: 'unit', champ: 1, range: 9.5, cd: [85, 70, 55], mp: 100, act: 'leap', ai: 'kill', n: { a: n([140, 230, 320], { bad: 1 }) }, text: 'Hiện ra sau lưng một tướng, gây {a} cộng 25% máu đã mất của mục tiêu. Nếu hạ được, chiêu hồi 60%.',
         run(s, u, r, t) { const e = s.get(t.id); s.blink(u, e.x - sin(e.yaw) * (e.r + u.r + .4), e.z - cos(e.yaw) * (e.r + u.r + .4), e); s.add(u, { k: 'unt', t: .25 }); s.later(.18, () => { if (e.dead || u.dead) return; s.fx('cone', u.id, u.el, 4.2, 2, .34, 'cross', 0); s.fx('area', u.el, e.x, e.z, 2.4, 'impact', u.id, 0); s.hit(u, e, s.val(u, this.n.a, r) + (e.S.mx - e.hp) * .25, 'p'); if (e.dead) u.cd[3] *= .4; else s.order(u, { t: 'atk', id: e.id }); }); } },
     ],
-    dmgMod(s, u, e, ty, o) { return e.kind === 'champ' && (o.basic || o.onhit) && behind(u, e) ? 1.22 : 1; },
+    dmgMod(s, u, e, ty, o) { return e.kind === 'champ' && (o.basic || o.onhit) && behind(u, e) ? 1.26 : 1; },
     takedown(s, u) { u.cd[0] = 0; s.add(u, { k: 'haste', v: .3, t: 2.5, tag: 'hunt' }); },
   },
   utah: {
     name: 'Lôi Nha', species: 'Utahraptor', role: 'assassin', el: EL.volt, len: 5, r: 1.15, hard: 3, dmg: 'm', wu: .22,
     about: 'Tia chớp sống. Lao vào, phóng điện rồi giật lùi về chỗ cũ.',
-    st: { hp: [605, 100], mp: [380, 48], ad: [58, 3], ar: [28, 4.2], mr: [34, 1.8], as: [.68, .022], ms: 6.9, range: 2 },
+    st: { hp: [640, 107], mp: [380, 48], ad: [62, 3.3], ar: [30, 4.4], mr: [34, 1.8], as: [.68, .022], ms: 6.9, range: 2 },
     order: [0, 1, 2], paths: { 'Dồn phép': ['ring0', 'boots', 'storm', 'witch3', 'duskflame', 'crown', 'void', 'hourglass'], 'Đánh rồi chém': ['ring0', 'boots', 'seal', 'wise3', 'storm', 'crown', 'void', 'soulring'], 'Trụ lâu': ['ring0', 'boots', 'soulring', 'mercury3', 'mask', 'hourglass', 'void', 'crown'] },
     p: { name: 'Tích Điện', ic: 'bolt', text: 'Chiêu trúng tướng để lại một điện tích. Đủ ba điện tích thì nổ, gây 30 cộng 10 mỗi cấp cộng 30% phép và làm giật 0,3 giây.' },
     k: [
@@ -48,7 +48,7 @@ export default {
   allo: {
     name: 'Huyết Nha', species: 'Allosaurus', role: 'assassin', el: EL.blood, len: 5.4, r: 1.25, hard: 2, dmg: 'p', wu: .22,
     about: 'Ngửi thấy máu là không buông. Rạch vết thương rồi hút cạn.',
-    st: { hp: [635, 105], mp: [290, 38], ad: [64, 3.5], ar: [31, 4.4], mr: [32, 1.7], as: [.7, .029], ms: 6.95, range: 1.9 },
+    st: { hp: [620, 103], mp: [290, 38], ad: [62, 3.35], ar: [31, 4.4], mr: [32, 1.7], as: [.7, .029], ms: 6.95, range: 1.9 },
     order: [0, 1, 2], paths: { 'Chảy máu': ['fang0', 'boots', 'cleave', 'iron3', 'axe', 'night', 'deathdance', 'bloodfang'], 'Sát lực': ['fang0', 'boots', 'night', 'wise3', 'breaker', 'pierce', 'debt', 'deathdance'], 'Trâu máu': ['fang0', 'boots', 'axe', 'mercury3', 'survivor', 'deathdance', 'maw', 'giant'] },
     p: { name: 'Mùi Máu', ic: 'drop', text: 'Đòn đánh và chiêu rạch vết thương, chồng 5 lần, chảy máu trong 5 giây. Tướng địch dưới 40% máu trong 25 mét bị lộ vị trí, và Huyết Nha chạy nhanh thêm 18% khi có con mồi như vậy.' },
     k: [
@@ -75,7 +75,7 @@ export default {
     k: [
       { name: 'Phóng Lông', ic: 'spike', aim: 'line', range: 11, w: .9, cd: [7, 6.5, 6, 5.5, 5], mp: 35, ct: .15, act: 'swipe', ai: 'dmg', n: { a: n([60, 92, 124, 156, 188], { bad: .8 }) }, text: 'Phóng ba chiếc lông hình quạt, xuyên mọi mục tiêu, chiếc đầu trúng gây {a} sát thương, chiếc sau 30%. Lông cắm lại ở cuối đường bay.',
         run(s, u, r, t) { const got = new Map(); for (const a of [-.17, 0, .17]) s.shoot(u, { yaw: t.yaw + a, speed: 30, range: 11, w: .9, pierce: 1, vis: 'feather', size: .42, hit: (e) => { const c = got.get(e) || 0; got.set(e, c + 1); s.hit(u, e, s.val(u, this.n.a, r) * (c ? .3 : 1), 'p', c ? { quiet: 1 } : {}); }, done: (x, z) => plume(s, u, x, z) }); } },
-      { name: 'Gọi Lông', ic: 'whirl', aim: 'self', cd: [11, 10, 9, 8, 7], mp: 40, act: 'roar', ai: 'aoe', r: 12, n: { a: n([32, 46, 60, 74, 88], { bad: .42 }) }, text: 'Mọi lông vũ bay về, mỗi chiếc gây {a} sát thương lên kẻ địch trên đường, chiếc sau yếu hơn 12%. Trúng cùng một tướng ba chiếc thì trói chân 1 giây.',
+      { name: 'Gọi Lông', ic: 'whirl', aim: 'self', cd: [11, 10, 9, 8, 7], mp: 40, act: 'roar', ai: 'aoe', r: 12, n: { a: n([30, 43, 56, 69, 82], { bad: .38 }) }, text: 'Mọi lông vũ bay về, mỗi chiếc gây {a} sát thương lên kẻ địch trên đường, chiếc sau yếu hơn 12%. Trúng cùng một tướng ba chiếc thì trói chân 1 giây.',
         bot: (s, u, e) => { if (!e) return null; const l = lying(s, u); return l.filter((q) => offline(e, q, u) < 1.2 + e.r).length >= (e.kind === 'champ' ? 2 : 4) ? u : null; },
         run(s, u, r) { const c = new Map(); for (const q of lying(s, u)) { q.dead = 1; const d = hypot(u.x - q.x, u.z - q.z); s.shoot(u, { from: { x: q.x, z: q.z, r: 0 }, yaw: Math.atan2(u.x - q.x, u.z - q.z), speed: 34, range: max(1, d), w: 1.1, pierce: 1, vis: 'feather', size: .42, hit: (e) => { const k = (c.get(e) || 0) + 1; c.set(e, k); s.hit(u, e, s.val(u, this.n.a, r) * max(.3, 1.12 - k * .12), 'p', k > 1 ? { quiet: 1 } : {}); if (k === 3) { s.add(e, { k: 'root', t: 1, src: u.id }); s.fx('area', u.el, e.x, e.z, 2, 'spikes', u.id, 0); } } }); } u.plumes = []; } },
       { name: 'Lượn Gió', ic: 'dash', aim: 'point', range: 8, cd: [15, 13.5, 12, 10.5, 9], mp: 45, act: 'leap', ai: 'gap', n: { a: n([35, 55, 75, 95, 115], { bad: .4 }) }, text: 'Dang bốn cánh lượn tới chỗ trỏ, qua được tường, bỏ lại một chiếc lông ở chỗ cũ. Đòn đánh kế tiếp gây thêm {a} sát thương.',

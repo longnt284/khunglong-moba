@@ -4,7 +4,7 @@ export default {
   rex: {
     name: 'Hỏa Vương', species: 'Tyrannosaurus Rex', role: 'fighter', el: EL.fire, len: 6.3, r: 1.45, hard: 1, dmg: 'p', wu: .27,
     about: 'Bạo chúa lửa. Càng mất máu càng điên.',
-    st: { hp: [680, 112], mp: [290, 38], ad: [67, 4.2], ar: [36, 4.6], mr: [32, 2], as: [.63, .023], ms: 6.8, range: 2.2 },
+    st: { hp: [705, 116], mp: [290, 38], ad: [69, 4.4], ar: [37, 4.7], mr: [32, 2], as: [.63, .023], ms: 6.8, range: 2.2 },
     order: [0, 2, 1], paths: { 'Cuồng nộ': ['fang0', 'boots', 'axe', 'iron3', 'survivor', 'deathdance', 'giant', 'bark'], 'Hút máu': ['fang0', 'boots', 'cleave', 'mercury3', 'kingfang', 'deathdance', 'maw', 'giant'], 'Trâu bò': ['shell0', 'boots', 'hammer', 'iron3', 'giant', 'axe', 'bark', 'omen'] },
     p: { name: 'Máu Điên', ic: 'drop', text: 'Càng mất máu đòn càng mạnh và hút máu càng nhiều, tối đa thêm 22% sát thương và 18% hút máu.' },
     k: [
@@ -23,7 +23,7 @@ export default {
   spino: {
     name: 'Thủy Bá', species: 'Spinosaurus', role: 'fighter', el: EL.water, len: 6.6, r: 1.45, hard: 2, dmg: 'p', wu: .25,
     about: 'Chúa tể dòng sông. Đi tới đâu nước ngập tới đó.',
-    st: { hp: [650, 108], mp: [300, 40], ad: [65, 3.8], ar: [34, 4.4], mr: [33, 2], as: [.68, .026], ms: 6.8, range: 2.2 },
+    st: { hp: [670, 111], mp: [300, 40], ad: [67, 4], ar: [35, 4.5], mr: [33, 2], as: [.68, .026], ms: 6.8, range: 2.2 },
     order: [0, 1, 2], paths: { 'Đấu sĩ': ['fang0', 'boots', 'cleave', 'mercury3', 'axe', 'deathdance', 'bark', 'survivor'], 'Tốc đánh': ['fang0', 'boots', 'kingfang', 'swift3', 'rage', 'storm3', 'bark', 'maw'], 'Trâu bò': ['shell0', 'boots', 'hammer', 'iron3', 'axe', 'giant', 'bark', 'thorn'] },
     p: { name: 'Vua Dòng Sông', ic: 'drop', text: 'Trên sông hoặc trên vệt nước của mình, chạy nhanh thêm 18% và hồi 0,8% máu tối đa mỗi giây. Mỗi đòn đánh thứ ba quét rộng và hồi 3% máu tối đa.' },
     k: [
@@ -43,7 +43,7 @@ export default {
   carno: {
     name: 'Cuồng Ngưu', species: 'Carnotaurus', role: 'fighter', el: EL.bone, len: 5.9, r: 1.35, hard: 2, dmg: 'p', wu: .23, gauge: 'Đà',
     about: 'Hai sừng, một đường thẳng. Chạy càng lâu húc càng đau.',
-    st: { hp: [675, 112], mp: [290, 38], ad: [67, 4.1], ar: [36, 4.7], mr: [33, 2.1], as: [.68, .027], ms: 7, range: 2 },
+    st: { hp: [660, 110], mp: [290, 38], ad: [65, 3.9], ar: [35, 4.5], mr: [33, 2.1], as: [.68, .027], ms: 7, range: 2 },
     order: [0, 1, 2], paths: { 'Húc xuyên': ['fang0', 'boots', 'trine', 'iron3', 'axe', 'plate', 'deathdance', 'bark'], 'Đấu sĩ': ['fang0', 'boots', 'axe', 'mercury3', 'survivor', 'cleave', 'giant', 'maw'], 'Sát lực': ['fang0', 'boots', 'phantom', 'wise3', 'night', 'pierce', 'deathdance', 'axe'] },
     p: { name: 'Lấy Đà', ic: 'horn', text: 'Chạy để tích Đà, tối đa 100, cho tới 12% tốc chạy. Đòn đánh kế tiếp tiêu hết Đà, gây thêm tới 8 cộng 6 mỗi cấp cộng 45% sát thương.' },
     k: [
@@ -51,8 +51,8 @@ export default {
         run(s, u, r, t) { const x = u.x + sin(t.yaw) * 9, z = u.z + cos(t.yaw) * 9; let got = null; s.dash(u, { x, z, speed: 21, w: 1.3, trail: 1, hit: (e) => { s.hit(u, e, s.val(u, this.n.a, r), 'p'); if (e.kind === 'champ' && !got && !e.dead) { got = e; s.fx('area', u.el, e.x, e.z, 2.4, 'impact', u.id, 0); s.push(u, e, t.yaw, max(1.5, hypot(x - u.x, z - u.z)), () => s.add(e, { k: 'stun', t: 1, src: u.id })); if (e.mv?.forced) e.mv.speed = 22; } return false; }, end: () => { if (got && !got.dead) s.order(u, { t: 'atk', id: got.id }); } }); } },
       { name: 'Hất Sừng', ic: 'horn', aim: 'cone', range: 4.2, arc: 1.7, cd: [9, 8.5, 8, 7.5, 7], mp: 35, ct: .2, act: 'headbutt', ai: 'dmg', n: { a: n([55, 85, 115, 145, 175], { ad: .8 }) }, text: 'Hất sừng lên, gây {a} sát thương, tung kẻ địch lên 0,6 giây và xé 18% giáp trong 4 giây.',
         run(s, u, r, t) { s.fx('cone', u.id, u.el, 4.4, 1.7, .34, 'upper', 0); s.fan(u, t.yaw, 4.4, 1.7, (e) => { s.add(e, { k: 'sund', n: 1, v: .18, t: 4, tag: 'gore' + u.id, src: u.id }); s.hit(u, e, s.val(u, this.n.a, r), 'p'); s.add(e, { k: 'air', t: .6, src: u.id }); }); } },
-      { name: 'Không Gì Cản Nổi', ic: 'foot', aim: 'self', cd: [18, 17, 16, 15, 14], mp: 50, act: 'roar', ai: 'charge', n: { a: n([30, 35, 40, 45, 50]) }, text: 'Trong 3 giây: không bị khống chế, chạy nhanh thêm {a}%, giảm 25% sát thương nhận vào và nhận đủ 100 Đà.',
-        run(s, u, r) { u.gauge = 100; s.fx('area', u.el, u.x, u.z, 3, 'gust', u.id, 0); s.add(u, { k: 'bold', t: 3, tag: 'bold' }); s.add(u, { k: 'haste', v: this.n.a.v[r - 1] / 100, t: 3, tag: 'run' }); s.add(u, { k: 'dr', v: .25, t: 3, tag: 'run' }); } },
+      { name: 'Không Gì Cản Nổi', ic: 'foot', aim: 'self', cd: [18, 17, 16, 15, 14], mp: 50, act: 'roar', ai: 'charge', n: { a: n([30, 35, 40, 45, 50]) }, text: 'Trong 3 giây: không bị khống chế, chạy nhanh thêm {a}%, giảm 20% sát thương nhận vào và nhận đủ 100 Đà.',
+        run(s, u, r) { u.gauge = 100; s.fx('area', u.el, u.x, u.z, 3, 'gust', u.id, 0); s.add(u, { k: 'bold', t: 3, tag: 'bold' }); s.add(u, { k: 'haste', v: this.n.a.v[r - 1] / 100, t: 3, tag: 'run' }); s.add(u, { k: 'dr', v: .2, t: 3, tag: 'run' }); } },
       { name: 'Đấu Trường Xương', ic: 'skull', aim: 'self', r: 7, cd: [120, 105, 90], mp: 100, ct: .25, act: 'roar', ai: 'team', n: { a: n([130, 220, 310], { bad: .8 }), b: n([60, 100, 140], { bad: .4 }) }, text: 'Cắm vòng cột xương bán kính 7 mét trong 5 giây. Mọi tướng địch bên trong chịu {a} sát thương và bị khiêu khích 1,2 giây. Ai bước qua vòng xương chịu {b} sát thương và chậm 50%. Đứng trong vòng, Cuồng Ngưu đánh nhanh thêm 40%.',
         run(s, u, r) { const x = u.x, z = u.z, out = new Set(); s.fx('area', u.el, x, z, 7, 'spikes', u.id, 0); s.around(u, x, z, 6.6, (e) => { s.hit(u, e, s.val(u, this.n.a, r), 'p'); s.add(e, { k: 'taunt', t: 1.2, src: u.id }); if (e.kind === 'champ') out.add(e); }); s.zone(u, { x, z, r: 7, dur: 5, every: .1, vis: 'bones', each: () => { if (!u.dead && hypot(u.x - x, u.z - z) < 7) s.add(u, { k: 'asp', v: .4, t: .3, tag: 'arena' }); for (const e of out) if (!e.dead && hypot(e.x - x, e.z - z) > 6.9) { out.delete(e); s.fx('area', u.el, e.x, e.z, 1.6, 'spikes', u.id, 0); s.hit(u, e, s.val(u, this.n.b, r), 'p', { quiet: 1 }); s.add(e, { k: 'slow', v: .5, t: 1.2, src: u.id }); } } }); } },
     ],

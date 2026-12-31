@@ -95,7 +95,7 @@ Phòng chạy ngang hàng (WebRTC) nên không cần máy chủ riêng. Các má
 | `src/net`, `src/session.js` | Phòng chơi chung |
 | `tools` | Đấu thử giữa các bot, vẽ bản đồ, dựng mô hình |
 
-Chỉnh độ khó của bot ở `LEVELS` trong `src/sim/bot.js`. Chỉnh sức mạnh khủng long ở `src/sim/champs/`. Sau khi chỉnh, chạy `node tools/match.mjs 12 0 0` để cho bot đấu thử 12 trận.
+Chỉnh độ khó của bot ở `LEVELS` trong `src/sim/bot.js`. Chỉnh sức mạnh khủng long ở `src/sim/champs/`. Sau khi chỉnh, chạy `node tools/match.mjs 12 0 0` để cho bot đấu thử 12 trận. Muốn xem từng con mạnh hay yếu, chạy `node tools/balance.mjs 100`: 100 trận mất chừng sáu phút, cột `own%` là phần thắng của riêng con đó sau khi trừ phần của đồng đội và đối thủ.
 
 Thử phòng chơi mà không cần internet: chạy `node tools/relay.mjs`, rồi mở game với `?net=nostr&relay=ws://localhost:7777`.
 

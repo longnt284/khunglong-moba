@@ -4,15 +4,15 @@ export default {
   para: {
     name: 'Quang Ca', species: 'Parasaurolophus', role: 'healer', el: EL.light, len: 5.6, r: 1.25, hard: 2, dmg: 'm', shot: 'orb', shotSize: .3, wu: .22,
     about: 'Nhạc trưởng ánh sáng. Mỗi chiêu thứ ba là một nốt cao.',
-    st: { hp: [595, 98], mp: [400, 52], ad: [52, 2.9], ar: [29, 4.4], mr: [31, 1.4], as: [.64, .02], ms: 6.6, range: 10.5 },
+    st: { hp: [610, 101], mp: [400, 52], ad: [52, 2.9], ar: [30, 4.5], mr: [31, 1.4], as: [.64, .02], ms: 6.6, range: 10.5 },
     order: [1, 2, 0], paths: { 'Nhạc trưởng': ['ring0', 'boots', 'censer', 'wise3', 'spring', 'rainfall', 'warhorn', 'frost2'], 'Hồi máu lớn': ['ring0', 'boots', 'spring', 'wise3', 'rainfall', 'censer', 'aegis', 'hourglass'], 'Phép gây hại': ['ring0', 'boots', 'hunter', 'witch3', 'mask', 'storm', 'void', 'crown'] },
     p: { name: 'Nốt Cao', ic: 'note', text: 'Mỗi chiêu thứ ba (trừ chiêu cuối) được ngân lên: Sóng Âm làm choáng 0,7 giây, Khúc Lành mạnh thêm 40%, Hành Khúc kéo dài gấp rưỡi và chạy nhanh hơn. Đồng minh được chữa chạy nhanh thêm 10%.' },
     k: [
-      { name: 'Sóng Âm', ic: 'sound', aim: 'cone', range: 9, arc: .85, cd: [9, 8.5, 8, 7.5, 7], mp: 50, ct: .2, act: 'roar', ai: 'dmg', n: { a: n([65, 100, 135, 170, 205], { ap: .6 }) }, text: 'Thổi sóng âm hình quạt, gây {a} sát thương phép, làm chậm 30%. Nốt Cao: choáng 0,7 giây.',
+      { name: 'Sóng Âm', ic: 'sound', aim: 'cone', range: 9, arc: .85, cd: [9, 8.5, 8, 7.5, 7], mp: 50, ct: .2, act: 'roar', ai: 'dmg', n: { a: n([70, 110, 150, 190, 230], { ap: .65 }) }, text: 'Thổi sóng âm hình quạt, gây {a} sát thương phép, làm chậm 30%. Nốt Cao: choáng 0,7 giây.',
         run(s, u, r, t) { const h = u.g.high; s.fx('cone', u.id, u.el, 9, .85, .4, 'blast', 0); s.fan(u, t.yaw, 9.2, .85, (e) => { s.hit(u, e, s.val(u, this.n.a, r), 'm'); s.add(e, { k: 'slow', v: .3, t: 1.5, src: u.id }); if (h) s.add(e, { k: 'stun', t: .7, src: u.id }); }); } },
-      { name: 'Khúc Lành', ic: 'heart', aim: 'ally', range: 13, cd: [10, 9.5, 9, 8.5, 8], mp: [60, 70, 80, 90, 100], act: 'roar', ai: 'heal', n: { a: n([70, 108, 146, 184, 222], { ap: .48 }) }, text: 'Hồi {a} máu cho một đồng minh, rồi nảy sang hai đồng minh gần đó với 60% hiệu quả. Không trỏ vào ai thì tự chọn con yếu nhất. Nốt Cao: mạnh thêm 40%.',
+      { name: 'Khúc Lành', ic: 'heart', aim: 'ally', range: 13, cd: [10, 9.5, 9, 8.5, 8], mp: [60, 70, 80, 90, 100], act: 'roar', ai: 'heal', n: { a: n([80, 122, 164, 206, 248], { ap: .5 }) }, text: 'Hồi {a} máu cho một đồng minh, rồi nảy sang hai đồng minh gần đó với 60% hiệu quả. Không trỏ vào ai thì tự chọn con yếu nhất. Nốt Cao: mạnh thêm 40%.',
         run(s, u, r, t) { const done = new Set(), h = u.g.high ? 1.4 : 1; let from = u, e = s.get(t.id) || u, k = h; for (let i = 0; i < 3 && e; i++) { const a = from, b = e, q = k; done.add(b); s.later(i * .15 + .01, () => { if (b.dead) return; if (a !== b) s.fx('chain', u.el, [a.id, b.id]); s.fx('area', u.el, b.x, b.z, 1.8, 'pillar', b.id, 0); s.heal(u, b, s.val(u, this.n.a, r) * q); }); from = e; k = .6 * h; e = s.pals(u, e.x, e.z, 8).filter((q2) => !done.has(q2)).sort((x, y) => x.hp / x.S.mx - y.hp / y.S.mx)[0]; } } },
-      { name: 'Hành Khúc', ic: 'note', aim: 'self', r: 11, ally: 1, cd: [14, 13, 12, 11, 10], mp: 70, act: 'roar', ai: 'shield', n: { a: n([50, 80, 110, 140, 170], { ap: .35 }) }, text: 'Đồng minh quanh 11 mét nhận lớp giáp {a} và chạy nhanh thêm 25% trong 2,5 giây. Nốt Cao: kéo dài 4 giây, chạy nhanh thêm 40%.',
+      { name: 'Hành Khúc', ic: 'note', aim: 'self', r: 11, ally: 1, cd: [14, 13, 12, 11, 10], mp: 70, act: 'roar', ai: 'shield', n: { a: n([60, 95, 130, 165, 200], { ap: .4 }) }, text: 'Đồng minh quanh 11 mét nhận lớp giáp {a} và chạy nhanh thêm 25% trong 2,5 giây. Nốt Cao: kéo dài 4 giây, chạy nhanh thêm 40%.',
         run(s, u, r) { const h = u.g.high, t = h ? 4 : 2.5; s.fx('area', u.el, u.x, u.z, 11, 'ring', u.id, 0); s.pals(u, u.x, u.z, 11, (e) => { s.shield(u, e, s.val(u, this.n.a, r), t, 'march'); s.add(e, { k: 'haste', v: h ? .4 : .25, t, tag: 'march' }); }); } },
       { name: 'Tù Và Cổ Đại', ic: 'horn', aim: 'line', range: 19, w: 2.6, cd: [120, 105, 90], mp: 100, ct: .4, act: 'roar', ai: 'team', n: { a: n([150, 240, 330], { ap: .6 }), h: n([150, 250, 350], { ap: .5 }) }, text: 'Thổi luồng sáng chạy xa. Kẻ địch chịu {a} sát thương phép và choáng 1,3 giây, đồng minh trên đường được hồi {h} máu.',
         run(s, u, r, t) { s.shoot(u, { yaw: t.yaw, speed: 25, range: 19, w: 2.6, pierce: 1, heavy: 1, vis: 'wave', size: 2.8, hit: (e) => { s.hit(u, e, s.val(u, this.n.a, r), 'm'); s.add(e, { k: 'stun', t: 1.3, src: u.id }); }, ally: (e) => s.heal(u, e, s.val(u, this.n.h, r)) }); } },
@@ -42,7 +42,7 @@ export default {
   ovi: {
     name: 'Mẹ Trứng', species: 'Oviraptor', role: 'healer', el: EL.dawn, len: 4.4, r: 1, hard: 2, dmg: 'm', shot: 'egg', shotSize: .26, wu: .22,
     about: 'Bà mẹ của cả đàn. Đàn con cắn địch, quả trứng cứu mạng.',
-    st: { hp: [565, 93], mp: [390, 50], ad: [50, 2.8], ar: [26, 4.1], mr: [31, 1.4], as: [.66, .021], ms: 6.7, range: 9.8 },
+    st: { hp: [545, 89], mp: [390, 50], ad: [49, 2.7], ar: [26, 4.1], mr: [31, 1.4], as: [.66, .021], ms: 6.7, range: 9.8 },
     order: [1, 0, 2], paths: { 'Mẹ hiền': ['ring0', 'boots', 'censer', 'wise3', 'warhorn', 'spring', 'rainfall', 'aegis'], 'Đàn con dữ': ['ring0', 'boots', 'hunter', 'wise3', 'mask', 'crown', 'void', 'rainfall'], 'Hồi máu lớn': ['ring0', 'boots', 'spring', 'wise3', 'censer', 'rainfall', 'warhorn', 'hourglass'] },
     p: { name: 'Đàn Con', ic: 'egg', text: 'Cứ 12 giây ấp nở một con non, nuôi tối đa ba con. Đàn con tự cắn kẻ địch gần mẹ và đỡ đòn thay mẹ. Chúng mạnh lên theo cấp và phép.' },
     k: [
@@ -60,7 +60,7 @@ export default {
   iguan: {
     name: 'Hiền Trượng', species: 'Iguanodon', role: 'healer', el: EL.amber, len: 5.8, r: 1.35, hard: 1, dmg: 'm', shot: 'resin', shotSize: .32, wu: .24,
     about: 'Trưởng lão nhựa hổ phách. Chữa bền, giữ chân giỏi, khó hạ.',
-    st: { hp: [590, 97], mp: [400, 52], ad: [53, 3], ar: [31, 4.4], mr: [32, 1.6], as: [.63, .02], ms: 6.55, range: 8.8 },
+    st: { hp: [630, 105], mp: [400, 52], ad: [54, 3.1], ar: [33, 4.6], mr: [33, 1.7], as: [.63, .02], ms: 6.65, range: 8.8 },
     order: [1, 2, 0], paths: { 'Trưởng lão': ['ring0', 'boots', 'spring', 'wise3', 'rainfall', 'censer', 'warhorn', 'aegis'], 'Trâu bò': ['shell0', 'boots', 'warhorn', 'iron3', 'glacier', 'spring', 'bark', 'aegis'], 'Giữ chân': ['ring0', 'boots', 'hunter', 'wise3', 'frost2', 'rainfall', 'hourglass', 'spring'] },
     p: { name: 'Nhựa Lành', ic: 'drop', text: 'Máu mà Hiền Trượng hồi cho đồng minh còn ngấm thêm 35% trong 4 giây. Đồng minh đang được ngấm nhựa thêm 12 giáp và kháng phép.' },
     k: [
