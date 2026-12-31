@@ -33,7 +33,7 @@ export default {
     order: [0, 1, 2], paths: { 'Dồn phép': ['ring0', 'boots', 'storm', 'witch3', 'duskflame', 'crown', 'void', 'hourglass'], 'Đánh rồi chém': ['ring0', 'boots', 'seal', 'wise3', 'storm', 'crown', 'void', 'soulring'], 'Trụ lâu': ['ring0', 'boots', 'soulring', 'mercury3', 'mask', 'hourglass', 'void', 'crown'] },
     p: { name: 'Tích Điện', ic: 'bolt', text: 'Chiêu trúng tướng để lại một điện tích. Đủ ba điện tích thì nổ, gây 30 cộng 10 mỗi cấp cộng 30% phép và làm giật 0,3 giây.' },
     k: [
-      { name: 'Cầu Sét', ic: 'ring', aim: 'line', range: 12, w: 2.4, cd: [8, 7.5, 7, 6.5, 6], mp: 50, ct: .2, act: 'breath', ai: 'dmg', n: { a: n([26, 39, 52, 65, 78], { ap: .23 }) }, text: 'Thả quả cầu điện trôi chậm tới trước. Mỗi 0,3 giây nó giật mọi kẻ địch quanh nó, mỗi lần {a} sát thương phép.',
+      { name: 'Cầu Sét', ic: 'ring', aim: 'line', range: 12, w: 2.4, cd: [8, 7.5, 7, 6.5, 6], mp: 50, ct: .2, act: 'breath', ai: 'dmg', n: { a: n([28, 42, 56, 70, 84], { ap: .24 }) }, text: 'Thả quả cầu điện trôi chậm tới trước. Mỗi 0,3 giây nó giật mọi kẻ địch quanh nó, mỗi lần {a} sát thương phép.',
         run(s, u, r, t) { const seen = new Set(); s.zone(u, { x: u.x + sin(t.yaw) * 1.5, z: u.z + cos(t.yaw) * 1.5, vx: sin(t.yaw) * 7.6, vz: cos(t.yaw) * 7.6, r: 2.4, dur: 1.5, every: .3, vis: 'ball', foe: (e) => { const old = seen.has(e.id); seen.add(e.id); s.hit(u, e, s.val(u, this.n.a, r), 'm', old ? { quiet: 1 } : {}); } }); } },
       { name: 'Khiên Tĩnh Điện', ic: 'shield', aim: 'self', r: 5, cd: [13, 12, 11, 10, 9], mp: 55, act: 'swipe', ai: 'guard', n: { a: n([50, 80, 110, 140, 170], { ap: .35 }), b: n([65, 100, 135, 170, 205], { ap: .55 }) }, text: 'Bọc mình lớp giáp {a} trong 2 giây. Khi vỡ hoặc hết giờ, khiên phóng điện quanh thân gây {b} sát thương phép và làm chậm 30%.',
         run(s, u, r) { s.fx('orbit', u.id, u.el, 4, 2, 2.4, 'orb'); s.shield(u, u, s.val(u, this.n.a, r), 2, 'static', () => { if (u.dead) return; s.fx('area', u.el, u.x, u.z, 5, 'nova', u.id, 0); s.around(u, u.x, u.z, 5, (e) => { s.hit(u, e, s.val(u, this.n.b, r), 'm'); s.add(e, { k: 'slow', v: .3, t: 1.5, src: u.id }); }); }); } },
@@ -48,7 +48,7 @@ export default {
   allo: {
     name: 'Huyết Nha', species: 'Allosaurus', role: 'assassin', el: EL.blood, len: 5.4, r: 1.25, hard: 2, dmg: 'p', wu: .22,
     about: 'Ngửi thấy máu là không buông. Rạch vết thương rồi hút cạn.',
-    st: { hp: [620, 103], mp: [290, 38], ad: [62, 3.35], ar: [31, 4.4], mr: [32, 1.7], as: [.7, .029], ms: 6.95, range: 1.9 },
+    st: { hp: [610, 101], mp: [290, 38], ad: [61, 3.25], ar: [31, 4.4], mr: [32, 1.7], as: [.7, .029], ms: 6.95, range: 1.9 },
     order: [0, 1, 2], paths: { 'Chảy máu': ['fang0', 'boots', 'cleave', 'iron3', 'axe', 'night', 'deathdance', 'bloodfang'], 'Sát lực': ['fang0', 'boots', 'night', 'wise3', 'breaker', 'pierce', 'debt', 'deathdance'], 'Trâu máu': ['fang0', 'boots', 'axe', 'mercury3', 'survivor', 'deathdance', 'maw', 'giant'] },
     p: { name: 'Mùi Máu', ic: 'drop', text: 'Đòn đánh và chiêu rạch vết thương, chồng 5 lần, chảy máu trong 5 giây. Tướng địch dưới 40% máu trong 25 mét bị lộ vị trí, và Huyết Nha chạy nhanh thêm 18% khi có con mồi như vậy.' },
     k: [

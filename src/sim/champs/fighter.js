@@ -63,9 +63,9 @@ export default {
   pachy: {
     name: 'Thiết Đầu', species: 'Pachycephalosaurus', role: 'fighter', el: EL.shock, len: 4.9, r: 1.15, hard: 3, dmg: 'p', wu: .2,
     about: 'Võ sĩ húc đầu. Chiêu nối đòn, đòn nối chiêu.',
-    st: { hp: [640, 106], mp: [300, 38], ad: [64, 3.65], ar: [33, 4.4], mr: [32, 2], as: [.72, .028], ms: 6.95, range: 1.8 },
+    st: { hp: [640, 106], mp: [300, 38], ad: [63, 3.55], ar: [32, 4.4], mr: [32, 2], as: [.72, .028], ms: 6.95, range: 1.8 },
     order: [0, 2, 1], paths: { 'Liên hoàn': ['fang0', 'boots', 'trine', 'iron3', 'triple', 'deathdance', 'survivor', 'bark'], 'Đấu sĩ': ['fang0', 'boots', 'axe', 'mercury3', 'cleave', 'deathdance', 'maw', 'giant'], 'Tốc đánh': ['fang0', 'boots', 'kingfang', 'swift3', 'triple', 'rage', 'bark', 'survivor'] },
-    p: { name: 'Quyền Cước', ic: 'fist', text: 'Dùng chiêu xong, hai đòn đánh kế tiếp nhanh thêm 50% và mỗi đòn hồi 4 năng lượng cộng 1,5% máu tối đa.' },
+    p: { name: 'Quyền Cước', ic: 'fist', text: 'Dùng chiêu xong, hai đòn đánh kế tiếp nhanh thêm 50% và mỗi đòn hồi 4 năng lượng cộng 1,3% máu tối đa.' },
     k: [
       { name: 'Tam Liên Húc', ic: 'fist', aim: 'dash', range: 4, cd: [12, 11, 10, 9, 8], mp: 40, act: 'headbutt', ai: 'gap', n: { a: n([35, 55, 75, 95, 115], { bad: .5 }) }, text: 'Lao ngắn 4 mét, gây {a} sát thương. Bấm được ba lần trong 4 giây, lần thứ ba hất tung 0,7 giây.',
         go(s, u, r, t, k) { s.fx('puff', u.el, u.x, u.z); s.dash(u, { x: u.x + sin(t.yaw) * 4, z: u.z + cos(t.yaw) * 4, speed: 20, end: () => { s.fx('area', u.el, u.x, u.z, 2.6, k === 3 ? 'slam' : 'impact', u.id, 0); s.around(u, u.x + sin(t.yaw) * .8, u.z + cos(t.yaw) * .8, 2.4, (e) => { s.hit(u, e, s.val(u, this.n.a, r) * (k === 3 ? 1.4 : 1), 'p'); if (k === 3) s.add(e, { k: 'air', t: .7, src: u.id }); }); } }); if (k < 3) again(s, u, 0, 4, { k2: k, from: s.t + .5 }); },
@@ -79,7 +79,7 @@ export default {
     ],
     casted(s, u) { s.add(u, { k: 'combo', n: 2, t: 3, tag: 'combo' }); },
     stat(s, u, S) { if (s.tagged(u, 'combo')) S.as = min(2.5, S.as * 1.5); },
-    onhit(s, u) { const f = s.tagged(u, 'combo'); if (!f) return; if (--f.n <= 0) u.fx.splice(u.fx.indexOf(f), 1); u.mp = min(u.S.mm, u.mp + 4); s.heal(u, u, u.S.mx * .015, 1); },
+    onhit(s, u) { const f = s.tagged(u, 'combo'); if (!f) return; if (--f.n <= 0) u.fx.splice(u.fx.indexOf(f), 1); u.mp = min(u.S.mm, u.mp + 4); s.heal(u, u, u.S.mx * .013, 1); },
     hurt(s, u, by) { const f = s.tagged(u, 'parry'); if (f && f.k === 'dr' && by.kind === 'champ') f.got = 1; },
   },
 };

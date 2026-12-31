@@ -64,7 +64,7 @@ export default {
   amarga: {
     name: 'Tinh Tiễn', species: 'Amargasaurus', role: 'marksman', el: EL.star, len: 5.6, r: 1.3, hard: 3, dmg: 'p', shot: 'comet', shotSize: .5, sv: 36, wu: .19,
     about: 'Pháo đài sao băng. Bắn chậm, phát nào ra phát đó.',
-    st: { hp: [620, 103], mp: [330, 40], ad: [76, 5.2], ar: [27, 4.2], mr: [30, 1.4], as: [.5, .012], ms: 6.4, range: 12.4 },
+    st: { hp: [640, 106], mp: [330, 40], ad: [77, 5.4], ar: [27, 4.2], mr: [30, 1.4], as: [.5, .012], ms: 6.4, range: 12.4 },
     order: [0, 1, 2], paths: { 'Pháo kích': ['fang0', 'boots', 'phantom', 'swift3', 'crush', 'pierce', 'debt', 'bloodfang'], 'Chí mạng': ['fang0', 'boots', 'hawk', 'wise3', 'crush', 'gale', 'pierce', 'bloodfang'], 'Hồi chiêu': ['fang0', 'boots', 'scythe', 'wise3', 'crush', 'trine', 'pierce', 'debt'] },
     p: { name: 'Nhịp Sao', ic: 'star', text: 'Tốc đánh cố định 0,5 đòn mỗi giây. Mỗi 1% tốc đánh nhận được đổi thành 0,6 sát thương. Đòn đánh nổ lan 50% sát thương quanh 2,5 mét, phát thứ tư gây thêm 12% máu đã mất của mục tiêu.' },
     k: [
