@@ -76,7 +76,7 @@ export class Hud {
     mk(18, 18, 92, 'swords', 'Đánh', () => this.ctl.strike(), 'hit'); mk(262, 14, 46, 'home', 'Về nhà', () => this.send({ k: 'recall' })); mk(262, 70, 46, 'berry', 'Ăn quả hồi máu', () => this.send({ k: 'pot' })); mk(18, 236, 46, 'bag', 'Cửa hàng', () => this.shop.show());
   }
   padSkills(ch) {
-    for (const o of this.ps) o.b.remove(); this.ps = []; if (!this.touch) return; const at = [[122, 14, 66], [118, 88, 66], [54, 128, 66], [142, 160, 74], [196, 18, 48], [196, 76, 48], [196, 134, 48]];
+    for (const o of this.ps) o.b.remove(); this.ps = []; if (!this.touch) return; const at = [[122, 14, 66], [118, 88, 66], [54, 128, 66], [142, 160, 74], [196, 18, 48], [196, 76, 48], [261, 126, 48]];
     at.forEach(([x, y, d], i) => { const I = i === 6 ? 7 : i, b = this.button(i, ch, 1); b.style.cssText += `;right:${x}px;bottom:${y}px;width:${d}px;height:${d}px`; let p = null; b.onpointerdown = (e) => { e.preventDefault(); if (e.target.closest('.plus')) return; b.setPointerCapture(e.pointerId); p = { x: e.clientX, y: e.clientY }; this.ctl.drag = { i: I, x: 0, y: 0 }; if (!['self', 'wild'].includes(this.ctl.skill(I).aim)) this.ctl.startAim(I, 'touch'); }; b.onpointermove = (e) => { if (p) this.ctl.drag = { i: I, x: e.clientX - p.x, y: e.clientY - p.y }; }; b.onpointerup = () => { if (!p) return; p = null; if (this.ctl.playing()) this.ctl.fire(I); this.ctl.stopAim(); this.ctl.drag = null; }; b.onpointercancel = () => { p = null; this.ctl.stopAim(); this.ctl.drag = null; }; $('pad').append(b); this.ps.push({ b, k: b.children[1], n: b.querySelector('em'), up: null }); });
   }
   // ---- the drawing over the field -----------------------------------------------------------
