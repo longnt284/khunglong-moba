@@ -161,16 +161,14 @@ class Beast:
         if pad: self.s.add([ball + [0, .09, -.02], ball * [1, 0, 1] + [0, pad * .12, .012]], [pad * .9, pad * 1.1], chain=[(b[3] + 'L', 0)], k=pad * .5, mirror=True, up=Z, n=20)
 
     def finish(self, name, length, n=(74, 150, 380), tris=(9000, 2600, 750), headfocus=2.6):
-        import fast_simplification
+        from lite import simplify
         s = self.s; lo = np.min([t.lo for t in s.tubes], 0) - .03; lo[1] = min(max(lo[1], -.03), 0) if name not in ('',) else lo[1]; hi = np.max([t.hi for t in s.tubes], 0) + .03
         hz = self.H(.5)[2]; hy = self.H(.5)[1]; hh = self.hl * .62
         v, f = mesh(s, lo, hi, n, fx=[(0, self.hl * .22, 2.0)], fy=[(hy, self.hl * .3, 2.0), (0.02, .1, 1.7)], fz=[(hz, hh, headfocus), (.1, .25, 1.35)])
         e = (hi[2] - lo[2]) / n[2] * .5
         lods = []
         for li, tr in enumerate(tris):
-            r = 1 - tr / len(f)
-            vv, ff = fast_simplification.simplify(v.astype(np.float32), f.astype(np.int32), target_reduction=max(r, .01), agg=(3, 5, 7)[li])
-            vv = vv.astype(float)
+            vv, ff = simplify(v, f, min(tr, len(f) - 2))
             fn = np.cross(vv[ff[:, 1]] - vv[ff[:, 0]], vv[ff[:, 2]] - vv[ff[:, 0]])
             nn = grad_normals(s, vv, e)
             if (np.einsum('ij,ij->i', fn, nn[ff[:, 0]]) > 0).mean() < .5: ff = ff[:, ::-1]

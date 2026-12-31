@@ -385,7 +385,31 @@ def mammal():
     H = b.H; b.plate(H(.14, .17, .15), b.HU * 1 + X * .55 - b.HF * .25, b.HF + X * .5, .13, .12, .01, SKIN, 'head', True, 1, accent=0, shape='kite')
     return b, .5
 
-ALL = {f.__name__: f for f in (compy, raptor, dilo, galli, carno, allo, rex, spino, psitta, pachy, para, stego, anky, trike, brachio, micro, proto, ovi, utah, cryo, bary, giga, kentro, styra, iguan, amarga, theri, lizard, mammal)}
+def cerato():
+    b = biped(tl=1.16, nl=.54, na=(54, 32), hl=.58, pitch=-8, bd=1.02, bw=.92, arm=.8, nw=1.02, leg=.98, thigh=1.06, tail=1.12, fingers=3, **up(REX, sk=[(-.02, .13, .13, .12), (.12, .2, .18, .16), (.27, .195, .195, .15), (.42, .145, .185, .12), (.62, .115, .17, .095), (.82, .095, .15, .08), (.95, .07, .1, .055), (1.01, .028, .04, .028)]), eye=(.3, .09, .034), teeth=(11, .1, .3, .93), brow=.05)
+    H, hl = b.H, b.hl
+    b.horn([H(.72, .13), H(.74, .3), H(.72, .42), H(.68, .5)], .085 * hl, HORN, 'head', sides=8, seg=7, flat=.55, curve=.6)
+    b.horn([H(.3, .16, .13), H(.3, .29, .17), H(.26, .4, .19)], .07 * hl, HORN, 'head', True, sides=7, seg=6, flat=.8, curve=.6)
+    scutes(b, .06, .97, 40, .06); scutes(b, .3, .85, 14, .04, side=.7)
+    return b, 6.2
+def sauro():
+    rows = [(-2.0, .6, .03, .03, .03), (-1.55, .62, .055, .05, .05), (-1.05, .7, .1, .085, .09), (-.5, .84, .23, .15, .2), (-.05, .92, .36, .2, .34), (.4, .88, .4, .2, .38), (.85, .76, .3, .17, .29), (1.12, .68, .19, .13, .17), (1.28, .66, .15, .12, .13), (1.42, .64, .14, .11, .12)]
+    b = quad(rows, 4, 6, 7, dict(off=(0, 0, -.04), pitch=-15, hl=.4, sk=[(-.02, .19, .16, .13), (.14, .27, .2, .16), (.32, .27, .21, .16), (.52, .2, .19, .12), (.72, .15, .15, .1), (.88, .11, .1, .07), (.97, .06, .05, .05), (1.0, .03, .02, .03)],
+             jw=[(.1, .2, .05, .1, -.16), (.32, .2, .05, .1, -.18), (.55, .15, .045, .08, -.16), (.76, .11, .04, .06, -.14), (.88, .07, .03, .04, -.125), (.94, .03, .02, .02, -.12)], eye=(.42, .07, .042), teeth=None, keratin=.8, brow=.05),
+             [(.19, .86, -.04), (.25, .72, .0), (.29, .43, .08), (.27, .2, -.03), (.27, .06, .0)], [(.21, .64, .84), (.27, .56, .86), (.32, .35, .78), (.28, .17, .86), (.28, .05, .87)],
+             rb=[(.12, .16, .16), (.13, .15, .16), (.095, .1, .1), (.086, .08, .095), (.075, .07, .076), (.074, .07, .074), (.076, .074, .074), (.08, .08, .08)],
+             rf=[(.1, .12, .12), (.105, .11, .12), (.085, .085, .09), (.078, .078, .08), (.07, .068, .07), (.07, .068, .07), (.072, .07, .07), (.076, .076, .076)], pad=.08)
+    for t in np.linspace(.12, .9, 13):
+        for a, z in ((.3, .08), (.85, .085)):
+            q, U, T, ru, rx = b.topline(t); m = np.clip(rx / .3, .35, 1.1); p = q + U * ru * np.cos(a) * .96 + X * rx * np.sin(a) * .96; o = norm((U * np.cos(a) / ru + X * np.sin(a) / rx)[None])[0]; z *= m
+            b.horn([p - o * z * .4, p + o * z * .3, p + o * z * .75 - T * z * .4], z * .75, HORN, p, True, sides=6, seg=4, flat=.9, up=T, curve=.6, accent=.3)
+    for t, L in ((.66, .22), (.73, .34), (.8, .46), (.86, .5), (.92, .36)):
+        q, U, T, ru, rx = b.topline(t); p = q + X * rx * .9 + U * ru * .15; b.horn([p - X * .04, p + X * L * .5 + U * L * .22, p + X * L * .95 + U * L * .3 - T * L * .3], .07, HORN, p, True, sides=7, seg=6, up=T, accent=.2)
+    for t in np.linspace(.18, .6, 8):
+        q, U, T, ru, rx = b.topline(t); L = .16; p = q + X * rx * .95; b.horn([p - X * .03, p + X * L * .6 - T * L * .2, p + X * L - T * L * .6], .045, HORN, p, True, sides=6, seg=5, up=T)
+    return b, 5.2
+
+ALL = {f.__name__: f for f in (compy, raptor, dilo, galli, carno, allo, rex, spino, psitta, pachy, para, stego, anky, trike, brachio, micro, proto, ovi, utah, cryo, bary, giga, kentro, styra, iguan, amarga, theri, lizard, mammal, cerato, sauro)}
 def make(name):
     b, L = ALL[name]()
     small = name in ('lizard', 'mammal')

@@ -88,7 +88,7 @@ def axis_grid(lo, hi, n, focus=()):
     return np.interp(np.linspace(0, 1, n), cum, z)
 
 def mesh(sc, lo, hi, n, fx=(), fy=(), fz=()):
-    from skimage.measure import marching_cubes
+    from lite import surface
     gx = axis_grid(0, hi[0], n[0], fx); gx = np.r_[-gx[1], gx]
     gy = axis_grid(lo[1], hi[1], n[1], fy); gz = axis_grid(lo[2], hi[2], n[2], fz)
     X, Y, Z = np.meshgrid(gx, gy, gz, indexing='ij')
@@ -96,9 +96,13 @@ def mesh(sc, lo, hi, n, fx=(), fy=(), fz=()):
     F = sc.field(P, margin=max(t.k for t in sc.tubes) * 1.2 + (hi[2] - lo[2]) / n[2] * 3).reshape(X.shape)
     # full symmetric volume
     F2 = np.concatenate([F[:1:-1], F[1:]], 0); gx2 = np.r_[-gx[:1:-1], gx[1:]]
-    v, f, _, _ = marching_cubes(F2, 0.0)
+    v, f = surface(F2)
     v = np.stack([np.interp(v[:, 0], np.arange(len(gx2)), gx2), np.interp(v[:, 1], np.arange(len(gy)), gy), np.interp(v[:, 2], np.arange(len(gz)), gz)], 1)
-    return v, f[:, ::-1]
+    # slide every point onto the true surface
+    e = (hi[2] - lo[2]) / n[2] * .5
+    for _ in range(2):
+        q = np.abs(v * [1, 0, 0]) + v * [0, 1, 1]; d = sc.field(q, margin=.5); v = v - grad_normals(sc, v, e) * np.clip(d, -e, e)[:, None]
+    return v, f
 
 def grad_normals(sc, v, e):
     s = np.sign(v[:, 0]); s[s == 0] = 1

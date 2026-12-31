@@ -64,7 +64,7 @@ export default {
     hurt(s, u, by, v) { const f = s.tagged(u, 'soak'); if (f) f.got += v; u.gauge = min(100, (u.gauge || 0) + (v / u.S.mx) * 230 * (f ? 2 : 1)); },
   },
   brachio: {
-    name: 'Sơn Vương', species: 'Brachiosaurus', role: 'tank', el: EL.jade, len: 8.6, r: 1.75, hard: 1, dmg: 'm', wu: .32,
+    name: 'Sơn Vương', species: 'Brachiosaurus', role: 'tank', el: EL.jade, len: 7.8, r: 1.7, hard: 1, dmg: 'm', wu: .32,
     about: 'Ngọn núi biết đi. Đứng cạnh nó là an toàn.',
     st: { hp: [740, 126], mp: [330, 42], ad: [66, 3.6], ar: [33, 4.5], mr: [32, 2], as: [.54, .018], ms: 6.4, range: 3.1 },
     order: [0, 1, 2], paths: { 'Núi máu': ['shell0', 'boots', 'giant', 'mercury3', 'bark', 'thorn', 'aegis', 'omen'], 'Che chở': ['shell0', 'boots', 'warhorn', 'iron3', 'giant', 'bastion', 'bark', 'glacier'], 'Dậm đất': ['shell0', 'boots', 'hammer', 'iron3', 'giant', 'sunhide', 'bark', 'thorn'] },
