@@ -1,6 +1,6 @@
 // Bots. A bot only acts through the same orders as a player and only knows what its team can see.
 import { CHAMPS } from './champs.js';
-import { ITEMS, price } from './items.js';
+import { ITEMS, price, piece, isBoot } from './items.js';
 import { FOUNTAIN, along, pointOn, BOSS, clamp, hash } from './map.js';
 
 const { sin, cos, hypot, atan2, min, max, sqrt, PI } = Math;
@@ -15,13 +15,15 @@ const melee = (u) => !CHAMPS[u.ch].shot;
 /** rough worth of a champion in a fight */
 export const power = (u) => { const S = u.S; let sh = 0; for (const f of u.fx) if (f.k === 'shield') sh += f.v; const life = (u.hp + sh) * (1 + (S.ar + S.mr) / 220), burst = S.ad * S.as * (1 + S.crit * .8) + S.ap * .55 + (u.sk[0] + u.sk[1] + u.sk[2]) * 7 + (u.sk[3] && u.cd[3] <= 0 ? u.sk[3] * 35 : 0) + S.healp * 60; return sqrt(life * burst) / 100; };
 
-/** the next thing to buy, from the list of the champion */
-export function want(u) { const own = [...u.items]; for (const id of CHAMPS[u.ch].build) { const i = own.indexOf(id); if (i >= 0) { own.splice(i, 1); continue; } if (ITEMS[id].tier === 0 && u.earned > 1500) continue; return id; } return null; }
+/** the shopping lists of a champion: [[name, ids], ...] */
+export const paths = (ch) => Object.entries(CHAMPS[ch].paths);
+/** the finished thing to work towards. u.way = which of the lists is followed */
+export function want(u) { const l = paths(u.ch), own = [...u.items], shod = own.some((q) => isBoot(q) && q !== 'boots'); for (const id of (l[u.way || 0] || l[0])[1]) { const i = own.indexOf(id); if (i >= 0) { own.splice(i, 1); continue; } if ((ITEMS[id].tier === 0 && u.earned > 1500) || (isBoot(id) && shod)) continue; return id; } return null; }
 export function shop(s, u) {
-  for (let g = 0; g < 9; g++) {
-    const id = want(u); if (!id) break; const p = price(id, u.items); if (u.items.length - p.used.length >= 6) { const i = u.items.findIndex((q) => ITEMS[q].tier === 0); if (i < 0) break; s.sell(u, i); }
-    if (u.gold >= p.cost) { if (!s.buy(u, id)) break; continue; }
-    const have = [...u.items]; let done = false; for (const f of ITEMS[id].from || []) { const i = have.indexOf(f); if (i >= 0) { have.splice(i, 1); continue; } if (u.gold >= ITEMS[f].cost && u.items.length < 6) { done = s.buy(u, f); break; } } if (!done) break;
+  u.way ??= s.rnd() < .5 ? 0 : 1 + Math.floor(s.rnd() * (paths(u.ch).length - 1));
+  for (let g = 0; g < 14; g++) {
+    const id = want(u); if (!id) break; const p = price(id, u.items), full = u.items.length - p.used.length >= 6; if (full) { const i = u.items.findIndex((q) => ITEMS[q].tier === 0); if (i < 0) break; s.sell(u, i); continue; }
+    if (u.gold >= p.cost) { if (!s.buy(u, id)) break; continue; } const f = piece(id, u.items, u.gold); if (!f) break; if (u.items.length - f.used.length >= 6) { const i = u.items.findIndex((q) => ITEMS[q].tier === 0); if (i < 0) break; s.sell(u, i); continue; } if (!s.buy(u, f.id)) break;
   }
   while (u.pots < (u.lv < 9 ? 2 : 1) && u.gold >= 50 && s.buy(u, 'potion'));
 }
@@ -48,21 +50,25 @@ const post = (s, team, lane) => { let b = null; for (const h of s.houses) if (h.
 /** nearest spot behind own towers */
 function refuge(s, u) { let b = FOUNTAIN[u.team], bd = 1e9; const f = FOUNTAIN[u.team], me = dist(u, f); for (const h of s.houses) if (h.team === u.team && h.kind === 'tower' && !h.dead) { const d = dist(u, h); if (dist(h, f) < me + 4 && d < bd) { bd = d; const k = dist(h, f) || 1; b = { x: h.x + ((f.x - h.x) / k) * 3.5, z: h.z + ((f.z - h.z) / k) * 3.5 }; } } return b; }
 
-function lead(s, u, e, speed, L) { const d = dist(u, e), t = speed ? d / speed + .2 : .3, k = e.moved >= s.t - .12 && e.goYaw !== undefined ? e.S.ms * t * L.lead : 0, a = s.rnd() * 2 * PI, r = s.rnd() * L.aim * min(1, d / 9); return { x: e.x + sin(e.goYaw || 0) * k + sin(a) * r, z: e.z + cos(e.goYaw || 0) * k + cos(a) * r, id: e.id }; }
+function lead(s, u, e, speed, L, ct = .2) { const d = dist(u, e), t = (speed ? d / speed : .1) + ct, k = e.moved >= s.t - .12 && e.goYaw !== undefined ? e.S.ms * t * L.lead : 0, a = s.rnd() * 2 * PI, r = s.rnd() * L.aim * min(1, d / 9); return { x: e.x + sin(e.goYaw || 0) * k + sin(a) * r, z: e.z + cos(e.goYaw || 0) * k + cos(a) * r, id: e.id }; }
 /** tries the skills that make sense now; true when one was used */
 function skills(s, u, e, c) {
   const L = c.L, C = CHAMPS[u.ch], d = e ? dist(u, e) - e.r : 99, hero = e?.kind === 'champ', near = c.foes.filter((q) => dist(q, u) < 7).length;
   for (const i of [3, 1, 0, 2]) {
-    if (!s.ready(u, i)) continue; const k = C.k[i]; if (s.rnd() > (i === 3 ? L.ult : L.combo)) continue; const R = k.range || k.r || 5; let g = null;
+    const k = C.k[i]; if (k.re) { const f = u.fx.find((q) => q.k === 'again' && q.i === i); if (f) { if (s.t < (f.from || 0) || s.rnd() > L.combo) continue; let q = k.re(s, u, e, c, f); if (q === 'away') q = refuge(s, u); if (q && s.cast(u, i, { x: q.x, z: q.z, id: q.id })) return true; continue; } }
+    if (!s.ready(u, i) || s.rnd() > (i === 3 ? L.ult : L.combo)) continue; const R = k.range || k.r || 5, ct = (k.ct || 0) + .1; let g = null; if (k.bot) g = k.bot(s, u, e, c); else
     switch (k.ai) {
-      case 'dmg': if (e && d < R * .92 && (hero || (c.farm && u.mp > u.S.mm * .45))) g = lead(s, u, e, k.aim === 'line' ? 28 : 0, L); break;
-      case 'cc': if (hero && d < R * .85) g = lead(s, u, e, 27, L); else if (e?.kind === 'wild' && !e.boss && d < R * .7) g = e; break;
+      case 'dmg': if (e && d < R * .92 && (hero || (c.farm && u.mp > u.S.mm * .45))) g = lead(s, u, e, k.aim === 'line' ? 28 : 0, L, ct + (k.aim === 'point' ? .5 : 0)); break;
+      case 'cc': if (hero && d < R * .85) g = lead(s, u, e, k.aim === 'point' ? 0 : 27, L, ct + (k.aim === 'point' ? .6 : 0)); else if (e?.kind === 'wild' && !e.boss && d < R * .7) g = e; break;
       case 'aoe': if (e && d < k.r * .85 && (hero || (c.farm && u.mp > u.S.mm * .45))) g = u; break;
       case 'gap': if (e && ((c.fight && hero && d < R * .95 && d > 1.8) || (e.kind === 'wild' && d < R && d > 2.5)) && !(c.tower && !c.kill)) g = { x: e.x, z: e.z, id: e.id }; break;
       case 'stealth': if ((c.fight && hero && d < 12 && d > 3) || (c.flee && near)) g = u; break;
       case 'kill': if (c.fight && hero && d < R * .95) { const need = k.aim === 'unit' ? s.val(u, k.n.a, u.sk[3]) * .7 + (e.S.mx - e.hp) * .18 + u.S.ad * 1.3 : e.S.mx * .62; if (e.hp < need) g = { x: e.x, z: e.z, id: e.id }; } break;
       case 'guard': if ((near && s.t - u.hurtAt < 1) || (e?.kind === 'wild' && d < 3)) g = u; break;
       case 'team': { const n = c.foes.filter((q) => dist(q, u) < R * .8).length; if (hero && c.fight && d < R * .75 && (n >= 2 || e.hp < e.S.mx * .55 || c.foes.length === 1)) g = lead(s, u, e, 22, L); break; }
+      case 'snipe': if (hero && d < R * .88) { const v = s.val(u, k.n.a, u.sk[3]) * (100 / (100 + e.S.ar)); if (e.hp < v * 1.15 + (e.S.mx - e.hp) * .1 || (c.fight && e.hp < e.S.mx * .7)) g = lead(s, u, e, k.aim === 'line' && k.act !== 'breath' ? 26 : 0, L, ct); } break;
+      case 'charge': if ((c.fight && hero && d < 14 && d > 2) || (c.flee && near)) g = u; break;
+      case 'aimed': if (c.fight && hero && d < u.S.range + 3 && nearest(c.foes, u) > 6.5) g = u; else if (c.farm && e?.boss) g = u; break;
       case 'fight': if (e && c.fight && hero && d < (C.shot ? u.S.range : 5)) g = u; else if (i !== 3 && e && (e.boss || (e.kind === 'wild' && d < 3))) g = u; break;
       case 'zone': if (e && d < R * .95 && (hero || (c.farm && c.crowd >= 3 && u.mp > u.S.mm * .5) || e.boss)) g = lead(s, u, e, 0, L); break;
       case 'kite': { const q = c.foes.find((f) => dist(f, u) < 4.5); if (q) { const a = atan2(u.x - q.x, u.z - q.z) + (s.rnd() - .5) * .9; g = { x: u.x + sin(a) * 5, z: u.z + cos(a) * 5 }; } else if (c.fight && hero && d < u.S.range && s.rnd() < .5) { const a = atan2(e.x - u.x, e.z - u.z) + (s.rnd() < .5 ? 1.4 : -1.4); g = { x: u.x + sin(a) * 5, z: u.z + cos(a) * 5 }; } break; }
@@ -77,6 +83,7 @@ function skills(s, u, e, c) {
   }
   return false;
 }
+const nearest = (l, u) => l.reduce((a, q) => min(a, dist(q, u)), 99);
 const step = (s, u, x, z, amove) => { const p = s.W.nearest(clamp(x, -91, 91), clamp(z, -91, 91)), o = u.ord; if (o && o.t === (amove ? 'amove' : 'move') && hypot(o.x - p.x, o.z - p.z) < 1.5) return; if (hypot(u.x - p.x, u.z - p.z) < .8) { if (o && o.t === 'move') s.order(u, null); return; } s.order(u, { t: amove ? 'amove' : 'move', x: p.x, z: p.z }); };
 const away = (s, u, e, m) => { const f = refuge(s, u), a = atan2(u.x - e.x, u.z - e.z), b = atan2(f.x - u.x, f.z - u.z); step(s, u, u.x + (sin(a) * .6 + sin(b)) * m * .7, u.z + (cos(a) * .6 + cos(b)) * m * .7); };
 
@@ -113,7 +120,7 @@ export function think(s, u, dt) {
 /** stands with the troops, takes last hits, pokes, and helps to break towers */
 function lane(s, u, c, ln, ratio, tgt, td) {
   const f = front(s, u.team, ln), T = target(s, u.team, ln), me = along(u.team, ln, u.x, u.z), L = c.L, R = u.S.range; if (me.off > 22 && dist(u, pointOn(u.team, ln, f.at)) > 24) { const p = pointOn(u.team, ln, max(f.home, f.at - 12)); return step(s, u, p.x, p.z); }
-  let last = null, any = null, ad = 1e9, n = 0; for (const m of s.units) { if (m.kind !== 'minion' || m.team === u.team || m.dead || !s.sees(u.team, m)) continue; const d = dist(m, u) - m.r; if (d < 12) n++; if (d > R + 4) continue; const v = u.S.ad * (100 / (100 + m.S.ar)); if (m.hp < v * 1.05 + (.25 + (melee(u) ? 0 : d / 32)) * 32 && hash(m.id, u.id, 5) < L.last) { if (!last || m.hp < last.hp) last = m; } if (d < ad) { ad = d; any = m; } } c.crowd = n;
+  const h = s.lasthit(u), blow = { melee: h[0], ranged: h[1], siege: h[2], super: h[3] }; let last = null, any = null, ad = 1e9, n = 0; for (const m of s.units) { if (m.kind !== 'minion' || m.team === u.team || m.dead || !s.sees(u.team, m)) continue; const d = dist(m, u) - m.r; if (d < 12) n++; if (d > R + 4) continue; const v = blow[m.troop]; if (m.hp < v * 1.05 + (.25 + (melee(u) ? 0 : d / 32)) * 32 && hash(m.id, u.id, 5) < L.last) { if (!last || m.hp < last.hp) last = m; } if (d < ad) { ad = d; any = m; } } c.crowd = n;
   // poke
   if (tgt && td < R + 1 && ratio > .8 && !c.tower && s.rnd() < .25 + L.combo * .35) { if (skills(s, u, tgt, c)) return; if (td < R + tgt.r) { u.eng = 0; return s.order(u, { t: 'atk', id: tgt.id }); } }
   if (last && !(c.tower && dist(last, u) > R)) return s.order(u, { t: 'atk', id: last.id });

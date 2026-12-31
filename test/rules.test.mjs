@@ -6,8 +6,8 @@ const run = (s, sec) => { for (let i = 0; i < sec / DT; i++) s.step(DT); };
 /** everybody but me stands still and far away; one enemy is put in front of me */
 function duel(ch, dist = 3) { const { s, u } = game(ch); for (const c of s.champs) if (c !== u) { c.pid = 'x' + c.id; c.x = c.team ? 70 : -70; c.z = c.team ? -78 : 78; } const e = s.champs.find((c) => c.team === 1), a = s.champs.find((c) => c.team === 0 && c !== u); s.next = 1e9; u.x = -8; u.z = 8; e.x = u.x + dist * .7; e.z = u.z - dist * .7; a.x = u.x - 2; a.z = u.z + 2; for (const c of [u, e, a]) { c.lv = 12; c.sk = [3, 3, 3, 2]; c.pts = 0; c.stale = true; s.stat(c); c.hp = c.S.mx; c.mp = c.S.mm; } e.yaw = 0; run(s, .1); return { s, u, e, a }; }
 
-test('five roles with two different champions each', () => {
-  assert.deepEqual(Object.keys(ROLES).sort(), ['assassin', 'fighter', 'healer', 'marksman', 'tank']); for (const r in ROLES) assert.equal(byRole(r).length, 2, r); assert.equal(new Set(IDS.map((i) => CHAMPS[i].name)).size, 10); assert.equal(new Set(IDS.map((i) => CHAMPS[i].el)).size, 10, 'every champion has its own element'); assert.equal(new Set(IDS.flatMap((i) => CHAMPS[i].k.map((k) => k.name))).size, 40, 'forty different skills');
+test('five roles with four different champions each', () => {
+  assert.deepEqual(Object.keys(ROLES).sort(), ['assassin', 'fighter', 'healer', 'marksman', 'tank']); for (const r in ROLES) assert.equal(byRole(r).length, 4, r); assert.equal(new Set(IDS.map((i) => CHAMPS[i].name)).size, 20); assert.equal(new Set(IDS.map((i) => CHAMPS[i].el)).size, 20, 'every champion has its own look'); assert.equal(new Set(IDS.flatMap((i) => CHAMPS[i].k.map((k) => k.name))).size, 80, 'eighty different skills');
 });
 test('the map is fair and every place can be walked to', () => {
   const w = new Sim(lineup([], 0, 1), 1).W, key = (b) => [b.kind, b.tier, Math.round(b.x), Math.round(b.z)].join(), red = new Set(BUILDINGS.filter((b) => b.team).map(key)); for (const b of BUILDINGS.filter((q) => !q.team)) assert.ok(red.has(key({ ...b, x: -b.x, z: -b.z })), 'mirrored ' + key(b));
@@ -36,7 +36,7 @@ test('striking while walking', () => {
   const { s, u, e } = duel('dilo', 6); const x = u.x; for (let i = 0; i < 40; i++) { s.input(u, { k: 'dir', x: -.7, z: .7, id: e.id }); s.step(DT); } assert.ok(e.hp < e.S.mx, 'shot on the way'); assert.ok(u.x < x - 3, 'and kept walking'); s.input(u, { k: 'dir', x: 0, z: 0, id: e.id }); assert.equal(u.ord?.t, 'atk', 'goes on striking when the feet stop');
 });
 test('shop: only at home, parts count, recommended items exist', () => {
-  const { s, u } = game(); s.input(u, { k: 'buy', id: 'fang0' }); assert.deepEqual(u.items, ['fang0']); assert.equal(Math.round(u.gold), 100); u.gold = 9999; u.x = 0; u.z = 0; s.input(u, { k: 'buy', id: 'boots' }); assert.equal(u.items.length, 1, 'too far away'); for (const i of IDS) for (const b of CHAMPS[i].build) assert.ok(ITEMS[b], `${i} ${b}`);
+  const { s, u } = game(); s.input(u, { k: 'buy', id: 'fang0' }); assert.deepEqual(u.items, ['fang0']); assert.equal(Math.round(u.gold), 100); u.gold = 9999; u.x = 0; u.z = 0; s.input(u, { k: 'buy', id: 'boots' }); assert.equal(u.items.length, 1, 'too far away'); for (const i of IDS) for (const l of Object.values(CHAMPS[i].paths)) for (const b of l) assert.ok(ITEMS[b], `${i} ${b}`);
   for (const id in ITEMS) if (ITEMS[id].from?.length) assert.ok(price(id, ITEMS[id].from).cost < ITEMS[id].cost, id);
 });
 test('death, waiting, and coming back; the killer is paid', () => { const { s, u, e } = duel('rex'); const g = u.gold; e.hp = 1; s.hit(u, e, 50, 't'); assert.ok(e.dead); assert.ok(u.gold > g + 100); assert.equal(u.k, 1); assert.equal(e.d, 1); run(s, e.back - s.t + .2); assert.ok(!e.dead); assert.ok(Math.hypot(e.x - FOUNTAIN[1].x, e.z - FOUNTAIN[1].z) < 6); });

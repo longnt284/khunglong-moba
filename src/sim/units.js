@@ -9,12 +9,16 @@ export const TROOPS = {
   siege: { name: 'Lính Phá Thành', sp: 'styra', len: 3.6, r: 1, hp: 880, hpG: 34, ad: 40, adG: 1.8, ar: 25, as: .7, ms: 5.6, range: 9.6, gold: 68, xp: 105, shot: 'spike', ram: 1.9 },
   super: { name: 'Lính Khổng Lồ', sp: 'styra', len: 4.6, r: 1.25, hp: 1700, hpG: 60, ad: 110, adG: 4, ar: 60, as: .8, ms: 5.8, range: 2, gold: 60, xp: 100, ram: 1.5 },
 };
+/** helpers that champions put on the field */
+export const PETS = {
+  chick: { name: 'Con non', sp: 'ovi', len: 1.7, r: .5, hp: 170, hpG: 26, ad: 9, adG: 1.7, ap: .1, as: .9, ms: 8, range: 1, life: 26 },
+};
 /** jungle. n = how many stand in the camp, back = seconds until it returns */
 export const WILD = {
   frost: { name: 'Sương Long', sp: 'cryo', el: EL.ice, len: 5, r: 1.35, hp: 1050, hpG: 80, ad: 52, adG: 5, ar: 15, as: .6, ms: 7, range: 2, gold: 115, xp: 170, first: 35, back: 130, n: 1, buff: 'frost' },
-  ember: { name: 'Hỏa Long', sp: 'carno', el: EL.fire, len: 5, r: 1.35, hp: 1050, hpG: 80, ad: 55, adG: 5, ar: 15, as: .6, ms: 7, range: 2, gold: 115, xp: 170, first: 35, back: 130, n: 1, buff: 'ember' },
-  pack: { name: 'Bầy Trộm Trứng', sp: 'ovi', el: EL.wind, len: 2.9, r: .85, hp: 330, hpG: 26, ad: 20, adG: 2, ar: 5, as: .8, ms: 7.4, range: 1.6, gold: 38, xp: 52, first: 35, back: 85, n: 3 },
-  brute: { name: 'Gai Lưng', sp: 'stego', el: EL.earth, len: 5, r: 1.4, hp: 900, hpG: 70, ad: 48, adG: 5, ar: 28, as: .55, ms: 6.4, range: 2, gold: 105, xp: 145, first: 35, back: 85, n: 1 },
+  ember: { name: 'Hỏa Long', sp: 'cerato', el: EL.fire, len: 5, r: 1.35, hp: 1050, hpG: 80, ad: 55, adG: 5, ar: 15, as: .6, ms: 7, range: 2, gold: 115, xp: 170, first: 35, back: 130, n: 1, buff: 'ember' },
+  pack: { name: 'Bầy Trộm Trứng', sp: 'compy', el: EL.wind, len: 2.7, r: .85, hp: 330, hpG: 26, ad: 20, adG: 2, ar: 5, as: .8, ms: 7.4, range: 1.6, gold: 38, xp: 52, first: 35, back: 85, n: 3 },
+  brute: { name: 'Gai Lưng', sp: 'sauro', el: EL.earth, len: 5, r: 1.4, hp: 900, hpG: 70, ad: 48, adG: 5, ar: 28, as: .55, ms: 6.4, range: 2, gold: 105, xp: 145, first: 35, back: 85, n: 1 },
   drake: { name: 'Vuốt Sông', sp: 'bary', el: EL.volt, len: 7.6, r: 2, hp: 3600, hpG: 260, ad: 120, adG: 7, ar: 35, as: .6, ms: 6.6, range: 2.8, gold: 90, xp: 220, first: 180, back: 210, n: 1, boss: 1 },
   giga: { name: 'Bạo Long Cổ Đại', sp: 'giga', el: EL.dark, len: 10.4, r: 2.6, hp: 8600, hpG: 420, ad: 235, adG: 11, ar: 60, as: .55, ms: 6.4, range: 3.4, gold: 220, xp: 600, first: 540, back: 300, n: 1, boss: 1 },
 };

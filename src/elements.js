@@ -12,6 +12,16 @@ export const ELEMENTS = [
   e('wood', 'Mộc', 0x3fc94a, 0xe2ff9a, 0x14581e, ['earth', 'dark'], 'Trói', 'Rễ trói chân, hút máu'),
   e('dark', 'Ám', 0x9a3bff, 0xff7af0, 0x1a0636, ['light', 'volt'], 'Mù', 'Che mắt, đối thủ yếu đi, hút máu'),
   e('light', 'Quang', 0xffe48a, 0xffffff, 0xd08a1c, ['dark', 'poison'], 'Lóa', 'Làm lóa, đòn sau đau hơn, bạn hồi máu'),
+  // looks only: these have no place in the wheel above
+  e('blood', 'Huyết', 0xd9142b, 0xff9a86, 0x3c0208, [], '', ''),
+  e('bone', 'Cốt', 0xe2d3ae, 0xfffbe8, 0x5c4a32, [], '', ''),
+  e('sand', 'Sa', 0xe0a94a, 0xfff0c0, 0x6a4316, [], '', ''),
+  e('star', 'Tinh', 0x6a7bff, 0xf2f4ff, 0x140a52, [], '', ''),
+  e('amber', 'Phách', 0xffa21f, 0xfff0a8, 0x6a2c02, [], '', ''),
+  e('magma', 'Nham', 0xff4a10, 0xfff07a, 0x2a0a06, [], '', ''),
+  e('shock', 'Chấn', 0xff4fa0, 0xffe2f0, 0x4a0628, [], '', ''),
+  e('dawn', 'Bình minh', 0xffab90, 0xfff4e0, 0x8a3a3a, [], '', ''),
+  e('jade', 'Ngọc', 0x1fbf8a, 0xd8ffe6, 0x064a3a, [], '', ''),
 ];
 export const EL = Object.fromEntries(ELEMENTS.map((x, i) => [x.id, i]));
 const N = ELEMENTS.length, STRONG = ELEMENTS.map((x) => x.beats.map((b) => EL[b]));
