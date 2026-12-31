@@ -2,7 +2,7 @@
 import * as THREE from 'three'; import { N, HALF, STEP } from '../world/terrain.js'; import { ELEMENTS } from '../elements.js';
 export const M = { RING: 1, CRACK: 2, POOL: 3, VORTEX: 4, RUNE: 5, FLOW: 6, TORNADO: 7, DOME: 8, SLASH: 9, SPIKE: 10, WAVE: 11, ORB: 12, BEAM: 13, FAN: 14, RANGE: 15, ARROW: 16, CONE: 17, TAIL: 18, SHOCK: 19, GLYPH: 20 };
 /** spells use deeper colours than the animals: pale ones would drown in the bright sand */
-const DEEP = { light: [0xffb81f, 0xffefb0, 0xb05c08], volt: [0xffbe00, 0xfff3a0, 0x5a2bff], ice: [0x3fbcff, 0xdcf7ff, 0x1c56c4], metal: [0x86a6c8, 0xf0f7ff, 0x33475f], fire: [0xff4a08, 0xffc84a, 0x7a1404] };
+const DEEP = { light: [0xffb81f, 0xffefb0, 0xb05c08], volt: [0xffbe00, 0xfff3a0, 0x5a2bff], ice: [0x3fbcff, 0xdcf7ff, 0x1c56c4], metal: [0x86a6c8, 0xf0f7ff, 0x33475f], fire: [0xff4a08, 0xffc84a, 0x7a1404], bone: [0xd2b878, 0xfff6da, 0x5c4526], dawn: [0xff7f62, 0xffe6c8, 0x8a2f34], sand: [0xdc962c, 0xffe7a8, 0x6a4010], star: [0x5566ff, 0xe4e9ff, 0x160c60], amber: [0xff8f0a, 0xffe58a, 0x6a2602] };
 const VS = /* glsl */`
 attribute vec4 aB; attribute vec4 aQ; uniform highp sampler2D tH; uniform float uM, uK, uT, uS; uniform vec4 uP, uC0; varying vec2 vU; varying vec3 vN, vW, vL; varying float vF, vE;
 float hgt(vec2 p){ vec2 q = clamp((p + ${HALF}.) / ${STEP.toFixed(1)}, vec2(0.), vec2(${N - 2}.99)); ivec2 i = ivec2(q); vec2 f = q - vec2(i); return mix(mix(texelFetch(tH, i, 0).r, texelFetch(tH, i + ivec2(1, 0), 0).r, f.x), mix(texelFetch(tH, i + ivec2(0, 1), 0).r, texelFetch(tH, i + ivec2(1, 1), 0).r, f.x), f.y); }

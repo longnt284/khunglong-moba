@@ -7,7 +7,7 @@ varying vec4 vCol; varying vec2 vMat; varying vec3 vRest; varying vec3 vRestN; v
 `;
 const HEAD_F = /* glsl */`
 varying vec4 vCol; varying vec2 vMat; varying vec3 vRest; varying vec3 vRestN; varying vec3 vB0; varying vec3 vB1; varying vec3 vB2; varying vec3 vWp;
-uniform vec3 cEl, cEh, cEd; uniform float uEl, uGhost, uT; uniform vec4 uTint;
+uniform vec3 cEl, cEh, cEd; uniform float uEl, uGhost, uT, uVein, uOwn; uniform vec4 uTint;
 ${GLOW_PARS}uniform sampler2D tSkin; uniform vec3 cBase, cDark, cBelly, cAccent, cHorn, cEye; uniform float uLen, uPattern, uHurt, uWet, uSeed, uNight, uDetail, uFur, uMine;
 float dh(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float dn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
@@ -20,7 +20,7 @@ vec3 dnGlobal; float dRough; float dMetal; vec3 dEmit;
 const COLOR_F = /* glsl */`
 {
   float id = floor(vMat.x * 8. + .5); float ao = vCol.g; vec3 col; dRough = .72; dEmit = vec3(0.);
-  vec3 rn = normalize(vRestN); vec3 tw = pow(abs(rn), vec3(4.)); tw /= tw.x + tw.y + tw.z; dnGlobal = rn; vec3 B = mix(cBase, cEl * .4, uEl * .36), A = mix(cAccent, cEl, uEl * .8), D = mix(cDark, cEd * .5, uEl * .45); float rim = pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 3.);
+  vec3 rn = normalize(vRestN); vec3 tw = pow(abs(rn), vec3(4.)); tw /= tw.x + tw.y + tw.z; dnGlobal = rn; float sw = uEl * uOwn; vec3 B = mix(cBase, cEl * .4, sw * .36), A = mix(cAccent, cEl, sw * .8), D = mix(cDark, cEd * .5, sw * .45); float rim = pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 3.);
   vec3 q = vRest / uLen; q.x = abs(q.x);
   if (id < .5) {
     float n = df(q * 14. + uSeed), n2 = df(q * 46.);
@@ -32,7 +32,7 @@ const COLOR_F = /* glsl */`
     else if (uPattern > 2.5 && uPattern < 3.5) { m = smoothstep(.52, .64, df(q * 21. + 11. + uSeed)) * smoothstep(.3, .62, back); }
     else if (uPattern > 3.5) { float b = sin((q.z * 21. + sin(q.y * 26.) * .3 + (n - .5) * 2.4) * 6.2831); m = smoothstep(.0, .75, b) * smoothstep(.42, .8, back) * .85; m = max(m, smoothstep(.8, .98, back) * .55); }
     col = mix(col, D, m * .82);
-    { float ve = smoothstep(.05, .0, abs(n - .47)) * smoothstep(.28, .7, back); dEmit += mix(cEl, cEh, ve * .4) * ve * uEl * (.7 + .5 * sin(uT * 2.6 - q.z * 16.)) * 1.5; } dEmit += cEl * vCol.a * uEl * .3;
+    { float ve = smoothstep(.05, .0, abs(n - .47)) * smoothstep(.28, .7, back); dEmit += mix(cEl, cEh, ve * .4) * ve * uEl * uVein * (.7 + .5 * sin(uT * 2.6 - q.z * 16.)) * 1.5; } dEmit += cEl * vCol.a * uEl * .3 * uOwn;
     float ac = vCol.a; col = mix(col, mix(A, D, smoothstep(.45, .75, df(q * 60.)) * .75), smoothstep(.1, .7, ac + (n2 - .5) * .35) * .92);
     col *= .86 + .28 * n2;
     vec4 s1 = skinTri(uDetail / uLen, tw), s2 = skinTri(uDetail * .23 / uLen, tw); if (uFur > .5) { float fz = dn(vec3(q.x * 260., q.y * 260., q.z * 60.)); s1 = vec4(.5 + (fz - .5) * .25, .5, .45 + fz * .4, 1.); s2 = vec4(.5, .5, .6, 1.); }
@@ -51,7 +51,7 @@ const COLOR_F = /* glsl */`
   else if (id < 4.5) { col = vec3(.5, .17, .17); dRough = .3; }
   else { float u = vMat.y; col = mix(mix(B, A, vCol.a), D, smoothstep(.45, .8, sin(u * 22.) * .5 + .5) * .7) * (.7 + .5 * dn(vec3(u * 60., q.yz * 300.))); dRough = .8; }
   diffuseColor.rgb = col * mix(.35, 1., ao); dEmit += col * uMine * ao;
-  dEmit += cEl * rim * uEl * .28; diffuseColor.rgb = mix(diffuseColor.rgb, uTint.rgb, uTint.a); dEmit += uTint.rgb * uTint.a * (.12 + rim * .5);
+  dEmit += cEl * rim * uEl * (.12 + .16 * uOwn); diffuseColor.rgb = mix(diffuseColor.rgb, uTint.rgb, uTint.a); dEmit += uTint.rgb * uTint.a * (.12 + rim * .5);
   dEmit += vec3(1., .8, .68) * uHurt * uHurt * (.12 + rim * .5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.75, .05, .03), uHurt * .4);
   if (uGhost > 0.) { float dz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (dz > .5 + rim * .5 - (uGhost - 1.) * .3) discard; if (uGhost < 1.5) { diffuseColor.rgb = cEd * .3; dEmit = mix(cEl, cEh, rim) * (.3 + rim * 1.6); } }
 }
@@ -64,7 +64,7 @@ export function skinTexture(loader = new THREE.TextureLoader()) {
 export function dinoMaterial(name, coat = 0, length = 5) {
   const l = LOOK[name], [h, s, v] = COATS[coat % COATS.length];
   const col = (x, k = 1) => { const c = new THREE.Color(x), o = {}; c.getHSL(o); return c.setHSL((o.h + h * k + 1) % 1, Math.min(1, o.s * s), Math.min(1, o.l * v)); };
-  const u = { tSkin: { value: skinTexture() }, cBase: { value: col(l.base) }, cDark: { value: col(l.dark) }, cBelly: { value: col(l.belly, .5) }, cAccent: { value: col(l.accent) }, cHorn: { value: new THREE.Color(l.horn) }, cEye: { value: new THREE.Color(l.eye) },
+  const own = l.vein === undefined, u = { uVein: { value: own ? 1 : l.vein }, uOwn: { value: own ? 1 : 0 }, tSkin: { value: skinTexture() }, cBase: { value: col(l.base) }, cDark: { value: col(l.dark) }, cBelly: { value: col(l.belly, .5) }, cAccent: { value: col(l.accent) }, cHorn: { value: new THREE.Color(l.horn) }, cEye: { value: new THREE.Color(l.eye) },
     uLen: { value: length }, uPattern: { value: l.pattern }, uHurt: { value: 0 }, uWet: { value: 0 }, uSeed: { value: coat * 3.7 }, uNight: { value: 0 }, uMine: { value: 0 }, uFur: { value: name === 'mammal' ? 1 : 0 }, cEl: { value: new THREE.Color() }, cEh: { value: new THREE.Color() }, cEd: { value: new THREE.Color() }, uEl: { value: 0 }, uGhost: { value: 0 }, uTint: { value: new THREE.Vector4() }, ...adornU, ...glowU, uDetail: { value: 5 + 2.2 * Math.sqrt(length) } };
   const m = new THREE.MeshStandardMaterial({ roughness: .7, side: THREE.FrontSide });
   m.userData.u = u;

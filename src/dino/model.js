@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { dinoMaterial } from './material.js'; import { adornment, adornMaterial } from './adorn.js'; import { ELEMENTS } from '../elements.js';
+import { dinoMaterial } from './material.js'; import { adornment, adornMaterial, bare } from './adorn.js'; import { dressed, outfit, outfitMaterial } from './outfit.js'; import { ELEMENTS } from '../elements.js';
 const COL = ELEMENTS.map((e) => [e.main, e.hot, e.deep].map((h) => new THREE.Color(h)));
 
 const cache = new Map(), mats = new Map();
@@ -27,7 +27,7 @@ export const allMaterials = () => mats.values();
 /** One animal in the scene: three levels of detail over a single skeleton. */
 export class DinoModel extends THREE.Group {
   constructor(def, coat = 0) {
-    super(); this.def = def; this.name = def.name; this.hurt = 0; this.mine = 0; this.elem = -1; this.ghost = 0; this.tint = new THREE.Vector4(); this.extra = null;
+    super(); this.def = def; this.name = def.name; this.hurt = 0; this.mine = 0; this.elem = -1; this.ghost = 0; this.tint = new THREE.Vector4(0, 0, 0, 0); this.extra = null;
     this.bone = {}; const list = def.bones.map((b) => { const o = new THREE.Bone(); o.name = b.name; o.position.copy(b.pos); this.bone[b.name] = o; return o; });
     def.bones.forEach((b, i) => (b.parent < 0 ? this.add(list[i]) : list[b.parent].add(list[i])));
     this.skeleton = new THREE.Skeleton(list, def.inverses); this.mat = material(def.name, coat, def.len);
@@ -41,7 +41,9 @@ export class DinoModel extends THREE.Group {
     this.rest = {}; def.bones.forEach((b) => { this.rest[b.name] = b.pos.clone().add(b.parent < 0 ? new THREE.Vector3() : this.rest[def.bones[b.parent].name]); });
   }
   /** give it an element: glowing veins from the shader, and growths along the back */
-  setElement(e) { if (e === this.elem) return; this.elem = e; if (this.extra) { this.remove(this.extra); this.extra = null; } if (e >= 0) { const m = (this.extra = new THREE.SkinnedMesh(adornment(this.def, e), adornMaterial(e))); m.bind(this.skeleton, new THREE.Matrix4()); m.boundingSphere = this.def.lods[0].boundingSphere; m.computeBoundingSphere = () => {}; m.visible = this.lod < 2; m.renderOrder = m.material.transparent ? 3 : 0; this.add(m); } }
-  setLod(i) { if (i === this.lod) return; this.lod = i; this.meshes.forEach((m, j) => { m.visible = j === i; }); if (this.extra) this.extra.visible = i < 2; }
+  setElement(e) { if (e === this.elem) return; this.elem = e; if (this.extra) { this.remove(this.extra); this.extra = null; } if (e >= 0 && !bare(this.name)) { const m = (this.extra = new THREE.SkinnedMesh(adornment(this.def, e), adornMaterial(e))); m.bind(this.skeleton, new THREE.Matrix4()); m.boundingSphere = this.def.lods[0].boundingSphere; m.computeBoundingSphere = () => {}; m.visible = this.lod < 2; m.renderOrder = m.material.transparent ? 3 : 0; this.add(m); } }
+  /** the clothes and tools of a champion */
+  dress() { if (this.wear || !dressed(this.name)) return; const m = (this.wear = new THREE.SkinnedMesh(outfit(this.def), outfitMaterial())); m.bind(this.skeleton, new THREE.Matrix4()); m.boundingSphere = this.def.lods[0].boundingSphere; m.computeBoundingSphere = () => {}; m.castShadow = m.receiveShadow = true; m.visible = this.lod < 2; this.add(m); }
+  setLod(i) { if (i === this.lod) return; this.lod = i; this.meshes.forEach((m, j) => { m.visible = j === i; }); if (this.extra) this.extra.visible = i < 2; if (this.wear) this.wear.visible = i < 2; }
   free() { this.skeleton.dispose(); }
 }
