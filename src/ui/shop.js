@@ -18,7 +18,7 @@ const ALL = Object.keys(ITEMS), TABS = [['pick', 'Gợi ý', 'star', '#ffd257'],
 export class Shop {
   constructor(send, note, store) {
     this.send = send; this.note = note; this.store = store; this.open = false; this.sel = null; this.tab = 'pick'; $('shX').innerHTML = icon('x'); $('shX').onclick = () => this.show(false); this.tabs = {};
-    for (const [k, n, ic, c] of TABS) { const b = E('button', '', `<i>${icon(ic)}</i><span>${n}</span>`); b.style.setProperty('--c', c); b.setAttribute('role', 'tab'); b.onclick = () => { this.tab = k; this.key = ''; $('shL').scrollTop = 0; this.update(this.s, this.earned); }; $('shTabs').append(b); this.tabs[k] = b; }
+    for (const [k, n, ic, c] of TABS) { const b = E('button', '', `<i>${icon(ic)}</i><span>${n}</span>`); b.style.setProperty('--c', c); b.setAttribute('role', 'tab'); b.onclick = () => { this.tab = k; this.key = ''; if (BRANCH[k]) this.sel = ALL.find((i) => ITEMS[i].br === k && ITEMS[i].tier === 3); else if (k === 'pick' && this.s) this.sel = advise(this.s, this.earned)?.id || this.sel; $('shL').scrollTop = 0; this.update(this.s, this.earned); }; $('shTabs').append(b); this.tabs[k] = b; }
   }
   /** a new match, or another champion */
   begin(ch) { if (this.ch === ch) return; this.ch = ch; const w = this.store?.get('way', {})[ch] || 0; plan.way = w < paths(ch).length ? w : 0; this.sel = null; this.tab = 'pick'; this.key = ''; }
@@ -33,14 +33,14 @@ export class Shop {
   }
   row(ids, s, o) { const d = E('div', 'its ' + (o?.name ? 'big' : '')); for (const id of ids) d.append(this.tile(id, s, o)); return d; }
   update(s, earned) {
-    this.s = s; this.earned = earned; if (!this.open || !s) return; const k = [s.gold, s.items, s.pots, this.sel, this.tab, plan.way, this.can(s)].join('|'); if (k === this.key) return; this.key = k; $('shG').textContent = num(s.gold) + ' vàng'; const a = advise(s, earned), R = $('shRec'), L = $('shL'); R.replaceChildren(); L.replaceChildren(); for (const t in this.tabs) this.tabs[t].setAttribute('aria-selected', t === this.tab);
-    if (a) { const b = E('button', 'go'); b.disabled = !a.buy || !this.can(s); b.innerHTML = !this.can(s) ? 'Về nhà để mua đồ' : a.buy ? `${pic(a.buy)}Mua ${ITEMS[a.buy].name} (${num(a.cost)})` : `Để dành cho ${ITEMS[a.id].name}: thiếu ${num(a.left - s.gold)}`; b.onclick = () => this.buy(a.buy); R.append(b); } else R.textContent = 'Bạn đã đủ bộ đồ gợi ý.';
+    this.s = s; this.earned = earned; if (!this.open || !s) return; $('shG').textContent = num(s.gold) + ' vàng'; const a = advise(s, earned), short = a && !a.buy ? `Để dành cho ${ITEMS[a.id].name}: thiếu ${num(a.left - s.gold)}` : ''; if (short && this.save?.isConnected) this.save.textContent = short; /* gold grows all the time: the buttons are only made anew when something can newly be bought, or a click could fall between two of them */ const k = [ALL.filter((i) => s.gold >= price(i, s.items).cost).length, a?.buy, a?.id, s.items, s.pots, this.sel, this.tab, plan.way, this.can(s)].join('|'); if (k === this.key) return; this.key = k; const top = $('shD').scrollTop, R = $('shRec'), L = $('shL'); R.replaceChildren(); L.replaceChildren(); for (const t in this.tabs) this.tabs[t].setAttribute('aria-selected', t === this.tab);
+    if (a) { const b = E('button', 'go'); b.disabled = !a.buy || !this.can(s); b.innerHTML = !this.can(s) ? 'Về nhà để mua đồ' : a.buy ? `${pic(a.buy)}Mua ${ITEMS[a.buy].name} (${num(a.cost)})` : short; this.save = short && this.can(s) ? b : null; b.onclick = () => this.buy(a.buy); R.append(b); } else R.textContent = 'Bạn đã đủ bộ đồ gợi ý.';
     if (this.tab === 'pick') {
       const P = paths(s.ch), seg = E('div', 'ways'); seg.setAttribute('role', 'radiogroup'); P.forEach(([n], i) => { const b = E('button', '', n); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', i === plan.way); b.onclick = () => this.way(i); seg.append(b); }); L.append(E('p', 'lead', `Ba lối lên đồ cho ${CHAMPS[s.ch].name}. Chọn một lối, nút vàng ở trên sẽ mua theo thứ tự.`), seg);
       const own = [...s.items], d = E('div', 'its big'); P[plan.way][1].forEach((id, i) => { const j = own.indexOf(id), done = j >= 0 || (id === 'boots' && s.items.some(isBoot)) || (ITEMS[id].tier === 0 && earned > 1500); if (j >= 0) own.splice(j, 1); const b = this.tile(id, s, { name: 1, c: (done ? 'own ' : '') + (a?.id === id ? 'next ' : ''), tag: done ? 'Đã có' : undefined }); b.append(E('u', '', i + 1)); d.append(b); }); L.append(d, E('h3', '', 'Dùng dần'), this.row(['potion'], s, { name: 1, tag: s.pots ? `50, đang có ${s.pots}` : undefined }));
     } else if (this.tab === 'base') { for (const [n, t] of [['Khởi đầu', 0], ['Thành phần nhỏ', 1], ['Thành phần lớn', 2]]) L.append(E('h3', '', n), this.row(ALL.filter((i) => ITEMS[i].tier === t && !(ITEMS[i].br === 'boots' && t > 1)), s, { name: t !== 1 })); }
     else { const B = BRANCH[this.tab], big = ALL.filter((i) => ITEMS[i].br === this.tab && ITEMS[i].tier === 3); L.append(E('p', 'lead', B.about), this.row(big, s, { name: 1 }), E('h3', '', 'Đồ nhỏ của nhánh này'), this.row(parts(big), s)); }
-    this.detail(s);
+    this.detail(s); $('shD').scrollTop = top;
   }
   /** the picked item: what it gives, what it is made of, what it grows into */
   detail(s) {
